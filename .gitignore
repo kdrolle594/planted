@@ -1,0 +1,8 @@
+.ipynb_checkpoints/
+__pycache__/
+ml/data/
+ml/runs/
+*.pt
+node_modules/
+dist/
+.env*
