@@ -1,3 +1,4 @@
+import { fruitTracker } from '../features/fruit-tracker/feature'
 import type { TodayItem } from './today'
 
 /** A part of Planted (fruit tracker, calendar, scanner…). Only built features are listed. */
@@ -10,4 +11,4 @@ export interface Feature {
   useTodayItems(today: string): TodayItem[]
 }
 
-export const features: Feature[] = []
+export const features: Feature[] = [fruitTracker]
