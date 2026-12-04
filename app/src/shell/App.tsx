@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react'
 import Home from './Home'
 import { parseRoute, type Route } from './routes'
-
-function localToday(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+import { todayLocal } from '../lib/dates'
 
 function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
@@ -22,7 +18,7 @@ function useRoute(): Route {
 
 export default function App() {
   const route = useRoute()
-  const today = localToday()
+  const today = todayLocal()
   return (
     <>
       <header className="app-header">
