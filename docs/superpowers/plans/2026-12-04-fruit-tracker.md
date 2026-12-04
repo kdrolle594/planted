@@ -50,7 +50,7 @@ app/
     lib/dates.ts              local-date helpers (shared)
     db.ts                     one Dexie database; features declare tables
     features/fruit-tracker/
-      feature.ts              the Feature entry (name, href, todayItems)
+      feature.ts              the Feature entry (name, href, useTodayItems)
       types.ts                TrackedFruit, FruitPhoto
       advice.ts               stage + range → advice; copy
       learnedRange.ts         pick records → user's own ranges
