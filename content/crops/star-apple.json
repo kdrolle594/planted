@@ -1,0 +1,38 @@
+{
+  "id": "star-apple",
+  "name": "Star apple",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, color still developing, skin smooth and tight.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        45
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Full purple (or full pale green for green kinds), skin slightly wrinkled near the stem. It won't ripen after picking, so leave it until it looks like this.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

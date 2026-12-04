@@ -1,0 +1,38 @@
+{
+  "id": "orange",
+  "name": "Orange",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, dark green and hard.",
+      "readyToPick": false,
+      "daysToPick": [
+        150,
+        240
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but still green and hard.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        90
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Full size with color turning. In warm weather ripe oranges can stay partly green, so taste one to be sure.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

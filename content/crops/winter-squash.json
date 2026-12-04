@@ -1,0 +1,38 @@
+{
+  "id": "winter-squash",
+  "name": "Winter squash",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small and still growing.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        50
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size with color still developing.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        30
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Deep full color, rind too hard to dent with a thumbnail, stem corky.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

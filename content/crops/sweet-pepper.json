@@ -1,0 +1,38 @@
+{
+  "id": "sweet-pepper",
+  "name": "Sweet pepper",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small and still growing.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        20
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size, firm, glossy and green. Fine to pick now; left on, it colors and sweetens.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "colored",
+      "name": "Colored",
+      "looksLike": "Fully red, yellow or orange.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

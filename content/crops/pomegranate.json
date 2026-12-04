@@ -1,0 +1,38 @@
+{
+  "id": "pomegranate",
+  "name": "Pomegranate",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard fruit, green to dull red, well under full size.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "coloring",
+      "name": "Full size, coloring",
+      "looksLike": "Full size with color still developing and the skin smooth and round.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        50
+      ]
+    },
+    {
+      "id": "full_color",
+      "name": "Full color",
+      "looksLike": "Full color with slightly leathery skin and the sides flattening so it looks a little angular. It sounds metallic when tapped.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

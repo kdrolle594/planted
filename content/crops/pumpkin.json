@@ -1,0 +1,38 @@
+{
+  "id": "pumpkin",
+  "name": "Pumpkin",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, still growing fast.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size with color still developing.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        30
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Full deep color, rind too hard to dent with a thumbnail, stem drying.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

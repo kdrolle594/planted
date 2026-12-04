@@ -1,0 +1,28 @@
+{
+  "id": "key-lime",
+  "name": "Key lime",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, dark green and hard.",
+      "readyToPick": false,
+      "daysToPick": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size with smooth, thin skin, light green turning yellow.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "noni",
+  "name": "Noni",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Lumpy green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Pale",
+      "looksLike": "Turning pale yellow to whitish and starting to look translucent.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

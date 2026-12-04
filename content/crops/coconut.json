@@ -1,0 +1,38 @@
+{
+  "id": "coconut",
+  "name": "Coconut",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small nuts, well under full size.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        180
+      ]
+    },
+    {
+      "id": "water_nut",
+      "name": "Water nut",
+      "looksLike": "Full size and bright green or yellow; you can hear water slosh. Ready for drinking water and soft jelly.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "dry_nut",
+      "name": "Dry nut",
+      "looksLike": "Husk turning brown and dry. Ready for firm coconut meat.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

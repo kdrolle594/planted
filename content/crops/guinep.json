@@ -1,0 +1,38 @@
+{
+  "id": "guinep",
+  "name": "Guinep",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard, green fruit in clusters.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but still hard; taste one and the pulp is pale and sour.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        25
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Clusters full size, skin still green but slightly duller; taste one: the pulp is salmon-colored and sweet.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

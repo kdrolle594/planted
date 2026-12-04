@@ -1,0 +1,38 @@
+{
+  "id": "custard-apple",
+  "name": "Custard apple",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        60,
+        100
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, skin still firm and green or dull red.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        30
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Skin color dulls, with lighter lines between the segments and a slight give when pressed. Ripen indoors.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

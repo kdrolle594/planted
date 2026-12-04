@@ -1,0 +1,38 @@
+{
+  "id": "lychee",
+  "name": "Lychee",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small green fruit with bumpy skin.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "pink",
+      "name": "Pink",
+      "looksLike": "Turning pink with green patches.",
+      "readyToPick": false,
+      "daysToPick": [
+        5,
+        14
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Red",
+      "looksLike": "Fully red with the bumps flattening.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

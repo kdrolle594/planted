@@ -1,0 +1,38 @@
+{
+  "id": "watermelon",
+  "name": "Watermelon",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small and still growing.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        35
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size; the spot where it rests on the ground is still white.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        20
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Ground spot creamy-yellow, the tendril nearest the fruit dried brown, skin dull.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

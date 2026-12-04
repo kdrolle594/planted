@@ -1,0 +1,38 @@
+{
+  "id": "banana",
+  "name": "Banana",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young bunch",
+      "looksLike": "Bunch just formed; fingers thin and sharply angular.",
+      "readyToPick": false,
+      "daysToPick": [
+        60,
+        90
+      ]
+    },
+    {
+      "id": "filling",
+      "name": "Filling out",
+      "looksLike": "Fingers filling out but the ridges are still sharp.",
+      "readyToPick": false,
+      "daysToPick": [
+        15,
+        40
+      ]
+    },
+    {
+      "id": "full",
+      "name": "Full",
+      "looksLike": "Fingers plump and the ridges rounded, still green. Cut the bunch and let it ripen in the shade.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

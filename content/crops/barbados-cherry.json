@@ -1,0 +1,28 @@
+{
+  "id": "barbados-cherry",
+  "name": "Barbados cherry",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        21
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Red",
+      "looksLike": "Bright red and slightly soft.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

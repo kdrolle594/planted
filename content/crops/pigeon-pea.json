@@ -1,0 +1,38 @@
+{
+  "id": "pigeon-pea",
+  "name": "Pigeon peas",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "flat",
+      "name": "Flat pods",
+      "looksLike": "Pods flat; the seeds inside are tiny.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        14
+      ]
+    },
+    {
+      "id": "green_full",
+      "name": "Plump green",
+      "looksLike": "Pods plump and green. Pick now for green peas.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "dry",
+      "name": "Dry",
+      "looksLike": "Pods brown and dry. Pick for dry peas.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

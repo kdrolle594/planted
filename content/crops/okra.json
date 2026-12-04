@@ -1,0 +1,38 @@
+{
+  "id": "okra",
+  "name": "Okra",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Just formed",
+      "looksLike": "Small pod just formed under the flower.",
+      "readyToPick": false,
+      "daysToPick": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Pods 2–4 inches long and tender; they snap easily.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "past_pick",
+      "name": "Past pick",
+      "looksLike": "Over 5 inches, tough and woody. Pick anyway so the plant keeps producing.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

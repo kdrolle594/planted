@@ -1,0 +1,38 @@
+{
+  "id": "mango",
+  "name": "Mango",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        60,
+        90
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but the shoulders are still flat and the beak is pointed.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        30
+      ]
+    },
+    {
+      "id": "mature",
+      "name": "Mature",
+      "looksLike": "Shoulders rise above the stem, the beak flattens, and the skin starts to blush or yellow near the stem. Pick and ripen indoors.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

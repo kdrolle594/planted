@@ -1,0 +1,48 @@
+{
+  "id": "tomato",
+  "name": "Tomato",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young_green",
+      "name": "Young green",
+      "looksLike": "Small, hard, dark green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        35
+      ]
+    },
+    {
+      "id": "mature_green",
+      "name": "Mature green",
+      "looksLike": "Full size, glossy, light green.",
+      "readyToPick": false,
+      "daysToPick": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "breaker",
+      "name": "First blush",
+      "looksLike": "First pink or orange blush at the bottom end. Pick now and ripen indoors to avoid birds and splitting.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "red",
+      "name": "Red",
+      "looksLike": "Fully red (or the full color of its kind).",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

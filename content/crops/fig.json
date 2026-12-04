@@ -1,0 +1,28 @@
+{
+  "id": "fig",
+  "name": "Fig",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        40
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Softening and changing color (brown, purple or yellow, by kind), with the neck starting to droop.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

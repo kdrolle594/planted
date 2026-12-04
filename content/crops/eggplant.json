@@ -1,0 +1,38 @@
+{
+  "id": "eggplant",
+  "name": "Eggplant",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small and still growing.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        14
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Full size with glossy skin that springs back when pressed.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "past_pick",
+      "name": "Past pick",
+      "looksLike": "Dull skin, and the seeds inside are brown; it will taste bitter.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

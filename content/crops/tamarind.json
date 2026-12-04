@@ -1,0 +1,28 @@
+{
+  "id": "tamarind",
+  "name": "Tamarind",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Green, soft pods.",
+      "readyToPick": false,
+      "daysToPick": [
+        120,
+        180
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Brown",
+      "looksLike": "Pods brown, with a brittle shell that cracks when pressed.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "cantaloupe",
+  "name": "Cantaloupe",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, smooth or lightly netted.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "netted",
+      "name": "Netted",
+      "looksLike": "Full size with raised netting, still green underneath.",
+      "readyToPick": false,
+      "daysToPick": [
+        5,
+        14
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Skin under the netting turns tan-yellow and the melon slips off the vine with a light push.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

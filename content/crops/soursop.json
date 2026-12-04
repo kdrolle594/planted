@@ -1,0 +1,38 @@
+{
+  "id": "soursop",
+  "name": "Soursop",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, dark green fruit with stiff spines.",
+      "readyToPick": false,
+      "daysToPick": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, dark glossy green, spines stiff.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        30
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Skin lighter yellow-green and dull, spines softening and spreading apart. Pick while firm and ripen indoors.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

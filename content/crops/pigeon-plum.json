@@ -1,0 +1,28 @@
+{
+  "id": "pigeon-plum",
+  "name": "Pigeon plum",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        40
+      ]
+    },
+    {
+      "id": "ripe",
+      "name": "Dark",
+      "looksLike": "Dark purple to black and soft.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

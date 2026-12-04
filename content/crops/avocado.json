@@ -1,0 +1,38 @@
+{
+  "id": "avocado",
+  "name": "Avocado",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small fruit, clearly under full size.",
+      "readyToPick": false,
+      "daysToPick": [
+        120,
+        240
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size, glossy",
+      "looksLike": "Full size with glossy skin.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        90
+      ]
+    },
+    {
+      "id": "mature",
+      "name": "Mature",
+      "looksLike": "Skin loses its gloss and turns dull; the stem end may yellow. Pick and ripen indoors: avocados don't soften on the tree.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

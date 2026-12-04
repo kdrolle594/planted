@@ -1,0 +1,38 @@
+{
+  "id": "mammee",
+  "name": "Mammee apple",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard fruit, well under full size.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        180
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size with brownish skin.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        60
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Skin golden-brown; a light scratch shows yellow, not green, underneath.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

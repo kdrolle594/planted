@@ -1,0 +1,28 @@
+{
+  "id": "cocoplum",
+  "name": "Cocoplum",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        40
+      ]
+    },
+    {
+      "id": "ripe",
+      "name": "Ripe color",
+      "looksLike": "White, pink or dark purple depending on the kind, and slightly soft.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

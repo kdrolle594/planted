@@ -1,0 +1,38 @@
+{
+  "id": "jujube",
+  "name": "Jujube",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "yellow_green",
+      "name": "Yellow-green",
+      "looksLike": "Full size and yellow-green.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        20
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Reddish-brown patches spreading on yellow-green skin; still crisp.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

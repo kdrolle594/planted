@@ -1,0 +1,38 @@
+{
+  "id": "sour-orange",
+  "name": "Sour orange",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, dark green and hard.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but still green.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Orange",
+      "looksLike": "Full size and orange.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

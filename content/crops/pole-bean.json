@@ -1,0 +1,38 @@
+{
+  "id": "pole-bean",
+  "name": "Pole bean",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Thin pods, not yet full length.",
+      "readyToPick": false,
+      "daysToPick": [
+        2,
+        5
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Pods full length and snap crisply; the seeds inside are still small.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "past_pick",
+      "name": "Past pick",
+      "looksLike": "Pods bulging with seeds and stringy.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

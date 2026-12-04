@@ -1,0 +1,28 @@
+{
+  "id": "gooseberry",
+  "name": "Gooseberry",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Tiny, hard, green berries clustered on the branch.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        40
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, waxy, pale yellow-green.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

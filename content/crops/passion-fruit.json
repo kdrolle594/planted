@@ -1,0 +1,38 @@
+{
+  "id": "passion-fruit",
+  "name": "Passion fruit",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Smooth, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        40,
+        70
+      ]
+    },
+    {
+      "id": "coloring",
+      "name": "Coloring",
+      "looksLike": "Turning purple or yellow, depending on the kind.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        20
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Fully colored and starting to wrinkle; it drops from the vine, so gather it from the ground.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

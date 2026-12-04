@@ -1,0 +1,38 @@
+{
+  "id": "guava",
+  "name": "Guava",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young_green",
+      "name": "Young green",
+      "looksLike": "Small, hard and dark green.",
+      "readyToPick": false,
+      "daysToPick": [
+        45,
+        90
+      ]
+    },
+    {
+      "id": "full_size_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but still dark green and hard.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        20
+      ]
+    },
+    {
+      "id": "turning",
+      "name": "Turning",
+      "looksLike": "Skin turning light green to yellow, gives slightly when pressed, and smells sweet.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "surinam-cherry",
+  "name": "Surinam cherry",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small ribbed green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        25
+      ]
+    },
+    {
+      "id": "orange",
+      "name": "Orange",
+      "looksLike": "Turned orange but still sour.",
+      "readyToPick": false,
+      "daysToPick": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Deep red",
+      "looksLike": "Deep red to nearly black and soft; drops at a light touch.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

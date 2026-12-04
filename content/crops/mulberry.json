@@ -1,0 +1,38 @@
+{
+  "id": "mulberry",
+  "name": "Mulberry",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small green berries.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        25
+      ]
+    },
+    {
+      "id": "red",
+      "name": "Red",
+      "looksLike": "Berries turned red but still firm and sour.",
+      "readyToPick": false,
+      "daysToPick": [
+        3,
+        10
+      ]
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "looksLike": "Deep purple-black and soft, comes off with a light tug. (White kinds turn white-pink instead.)",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

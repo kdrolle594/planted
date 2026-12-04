@@ -1,0 +1,38 @@
+{
+  "id": "ackee",
+  "name": "Ackee",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Pods green and tightly closed.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "red_closed",
+      "name": "Red, still closed",
+      "looksLike": "Pods red or yellow-red but still closed. Do not pick: unripe ackee is poisonous. Never force or pry a pod open.",
+      "readyToPick": false,
+      "daysToPick": [
+        5,
+        20
+      ]
+    },
+    {
+      "id": "open",
+      "name": "Split open",
+      "looksLike": "Pods have split open on the tree by themselves, showing black seeds and cream-colored flesh. Only pick pods like this.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

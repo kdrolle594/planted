@@ -1,0 +1,38 @@
+{
+  "id": "pineapple",
+  "name": "Pineapple",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Fruit just formed with a small crown.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size, green, with the eyes still pointed.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        40
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Yellow spreading up from the base, eyes flattening, and a sweet smell at the base.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

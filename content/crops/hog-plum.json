@@ -1,0 +1,28 @@
+{
+  "id": "hog-plum",
+  "name": "Hog plum",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "ripe",
+      "name": "Yellow",
+      "looksLike": "Yellow to orange, fragrant and soft; ripe fruit often drops.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

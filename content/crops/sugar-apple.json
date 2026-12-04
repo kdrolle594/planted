@@ -1,0 +1,38 @@
+{
+  "id": "sugar-apple",
+  "name": "Sugar apple",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard fruit with tight segments.",
+      "readyToPick": false,
+      "daysToPick": [
+        60,
+        100
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, segments still tight and green.",
+      "readyToPick": false,
+      "daysToPick": [
+        10,
+        30
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Segments spreading apart with creamy-yellow lines between them. Pick while firm and ripen indoors.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

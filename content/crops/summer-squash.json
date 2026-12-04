@@ -1,0 +1,38 @@
+{
+  "id": "summer-squash",
+  "name": "Summer squash",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small; the flower may still be attached.",
+      "readyToPick": false,
+      "daysToPick": [
+        2,
+        5
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "About 6–8 inches long, glossy, with tender skin.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "past_pick",
+      "name": "Past pick",
+      "looksLike": "Large with hard skin. Pick anyway so the plant keeps producing.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

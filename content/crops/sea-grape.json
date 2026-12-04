@@ -1,0 +1,28 @@
+{
+  "id": "sea-grape",
+  "name": "Sea grape",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Green grapes in hanging clusters.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        40
+      ]
+    },
+    {
+      "id": "ripe",
+      "name": "Purple",
+      "looksLike": "Grapes turning purple and softening. They ripen a few at a time down the cluster.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "sweet-corn",
+  "name": "Sweet corn",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "silking",
+      "name": "Fresh silks",
+      "looksLike": "Silks fresh and green.",
+      "readyToPick": false,
+      "daysToPick": [
+        18,
+        24
+      ]
+    },
+    {
+      "id": "silks_browning",
+      "name": "Silks browning",
+      "looksLike": "Silks starting to brown at the tips; ear filling out.",
+      "readyToPick": false,
+      "daysToPick": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Silks brown and dry, ear full to the tip, kernels milky when pressed.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

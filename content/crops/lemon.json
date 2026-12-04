@@ -1,0 +1,38 @@
+{
+  "id": "lemon",
+  "name": "Lemon",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, dark green and hard.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but still green.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        40
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Yellow",
+      "looksLike": "Full size, turning yellow, with smooth, slightly glossy skin.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

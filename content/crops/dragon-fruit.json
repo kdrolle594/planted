@@ -1,0 +1,38 @@
+{
+  "id": "dragon-fruit",
+  "name": "Dragon fruit",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Green fruit with green fleshy wings.",
+      "readyToPick": false,
+      "daysToPick": [
+        25,
+        40
+      ]
+    },
+    {
+      "id": "turning",
+      "name": "Turning",
+      "looksLike": "Skin changing from green to pink or red.",
+      "readyToPick": false,
+      "daysToPick": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Fully red or pink, with the tips of the wings starting to wither.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

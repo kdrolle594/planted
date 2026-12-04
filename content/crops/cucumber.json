@@ -1,0 +1,38 @@
+{
+  "id": "cucumber",
+  "name": "Cucumber",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small; the flower may still be attached.",
+      "readyToPick": false,
+      "daysToPick": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Full slicing size, firm and dark green.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "past_pick",
+      "name": "Past pick",
+      "looksLike": "Fat and turning yellow, with hard seeds. Pick it anyway so the plant keeps producing.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

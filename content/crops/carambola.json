@@ -1,0 +1,38 @@
+{
+  "id": "carambola",
+  "name": "Carambola (star fruit)",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard, dark green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        40,
+        70
+      ]
+    },
+    {
+      "id": "full_green",
+      "name": "Full-size green",
+      "looksLike": "Full size with crisp green ribs.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        21
+      ]
+    },
+    {
+      "id": "turning",
+      "name": "Turning yellow",
+      "looksLike": "Mostly light yellow, with only the rib edges still a bit green.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

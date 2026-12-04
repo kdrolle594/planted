@@ -1,0 +1,38 @@
+{
+  "id": "jackfruit",
+  "name": "Jackfruit",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small to medium fruit with sharp spines.",
+      "readyToPick": false,
+      "daysToPick": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, green, with sharp close-set spines.",
+      "readyToPick": false,
+      "daysToPick": [
+        14,
+        40
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Spines flatten and spread apart, skin yellowing, a dull hollow sound when tapped and a strong sweet smell.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

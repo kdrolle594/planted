@@ -1,0 +1,38 @@
+{
+  "id": "honeydew",
+  "name": "Honeydew",
+  "group": "garden",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small and still growing.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        35
+      ]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size, greenish-white, skin slightly fuzzy.",
+      "readyToPick": false,
+      "daysToPick": [
+        7,
+        20
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Ready",
+      "looksLike": "Skin creamy-yellow and waxy-smooth, blossom end slightly soft. It won't slip off the vine, so cut it.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}

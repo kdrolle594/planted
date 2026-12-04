@@ -1,0 +1,28 @@
+{
+  "id": "scarlet-plum",
+  "name": "Scarlet plum",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "green",
+      "name": "Green",
+      "looksLike": "Small, hard, green fruit.",
+      "readyToPick": false,
+      "daysToPick": [
+        20,
+        40
+      ]
+    },
+    {
+      "id": "ripe",
+      "name": "Scarlet",
+      "looksLike": "Bright red and slightly soft.",
+      "readyToPick": true,
+      "daysToPick": [
+        0,
+        0
+      ]
+    }
+  ]
+}
