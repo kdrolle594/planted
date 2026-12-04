@@ -28,6 +28,12 @@ it('tracks a new fruit from the Planted home screen', async () => {
 
   await user.upload(await screen.findByLabelText('Take or choose a photo'), new File(['x'], 'leaf.jpg', { type: 'image/jpeg' }))
   await user.click(await screen.findByRole('button', { name: 'Papaya' }))
+  // the long fruit list folds away once a fruit is chosen
+  expect(screen.queryByRole('button', { name: 'Mango' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Change fruit' }))
+  await user.click(screen.getByRole('button', { name: 'Mango' }))
+  await user.click(screen.getByRole('button', { name: 'Change fruit' }))
+  await user.click(screen.getByRole('button', { name: 'Papaya' }))
   await user.click(await screen.findByRole('button', { name: /^Full-size green/ }))
   await user.type(screen.getByLabelText(/Short name/), 'by the fence')
   // The form's preview card has the same title, so wait for the fruit page itself first.

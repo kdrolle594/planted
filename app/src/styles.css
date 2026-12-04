@@ -98,10 +98,11 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 .advice-source { color: var(--muted); font-size: 0.9rem; }
 .advice-pick-today, .advice-check-now { border-left-color: #c2410c; }
 
-.fruit-title { text-transform: capitalize; }
+.fruit-title::first-letter { text-transform: uppercase; }
 .fruit-row { display: flex; gap: 12px; align-items: center; padding: 8px; min-height: 64px; border: 2px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
 .fruit-row img, .thumb-empty { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: var(--soft); flex: none; }
-.fruit-row-label { display: block; font-weight: 700; text-transform: capitalize; }
+.fruit-row-label { display: block; font-weight: 700; }
+.fruit-row-label::first-letter { text-transform: uppercase; }
 .fruit-row-detail { display: block; color: var(--muted); font-size: 0.95rem; }
 .picked { margin-top: 16px; }
 .picked summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
@@ -112,3 +113,5 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 .timeline-item { display: flex; gap: 12px; align-items: center; }
 .timeline-item img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
 .edit-link { margin-top: 24px; }
+
+.chosen { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border: 2px solid var(--green); border-radius: 10px; background: var(--soft); }
