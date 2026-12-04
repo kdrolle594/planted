@@ -1,10 +1,7 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
 import { afterEach } from 'vitest'
-import { cleanup, configure } from '@testing-library/react'
-
-// Screen tests wait on IndexedDB and hash changes; 1 s is too tight on a busy machine.
-configure({ asyncUtilTimeout: 3000 })
+import { cleanup } from '@testing-library/react'
 
 afterEach(() => cleanup())
 

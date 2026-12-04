@@ -30,9 +30,12 @@ it('tracks a new fruit from the Planted home screen', async () => {
   await user.click(await screen.findByRole('button', { name: 'Papaya' }))
   await user.click(await screen.findByRole('button', { name: /^Full-size green/ }))
   await user.type(screen.getByLabelText(/Short name/), 'by the fence')
+  // The form's preview card has the same title, so wait for the fruit page itself first.
+  expect(screen.getByText('Papaya — Full-size green')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Save' }))
 
-  expect(await screen.findByText('Papaya — Full-size green')).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Add photo' })).toBeInTheDocument()
+  expect(screen.getByText('Papaya — Full-size green')).toBeInTheDocument()
   expect(await db.trackedFruits.count()).toBe(1)
 
   await user.click(screen.getByRole('button', { name: 'Back' }))
