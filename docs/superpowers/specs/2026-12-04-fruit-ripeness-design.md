@@ -121,7 +121,7 @@ Each fruit's file in `content/crops/` gets a `fruitStages` section: stage id, di
 - Uploading consented photos to improve the shared model (plan.md phase 4).
 
 ## Build order
-1. **Fruit-tracking tool first** (user, 2026-12-04), before any model. It's an app with no model inside. The user photographs a fruit, chooses its fruit and stage from a list, re-photographs it over time, and marks it picked. It records dated photos and pick dates for all five fruits, and the user can export them. This is the minimal app shell too: offline PWA, Dexie storage, the fruit content files with stage lists and estimated day ranges. With a hand-picked stage, the result card shows the table's day range and "come back" advice, and tracked fruit create Today reminders.
+1. **Fruit-tracking tool first** (user, 2026-12-04), before any model. It's an app with no model inside. The user photographs a fruit, chooses its fruit and stage from a list, re-photographs it over time, and marks it picked. It records dated photos and pick dates for every fruit on the list, and the user can export them. This is the minimal app shell too: offline PWA, Dexie storage, the fruit content files with stage lists and estimated day ranges. With a hand-picked stage, the result card shows the table's day range and "come back" advice, and tracked fruit create Today reminders.
 2. **Disease scanner model** (Claude's call: large public datasets ready; plan.md's main goal).
 3. **Fruit model**, trained on public papaya/guava photos plus the user's tracked photos, which also serve as its yard test set. The model then fills in the stage the user used to pick by hand; the user can still correct it.
 
