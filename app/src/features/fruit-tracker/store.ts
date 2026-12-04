@@ -34,7 +34,7 @@ async function mustGetFruit(fruitId: string): Promise<TrackedFruit> {
 }
 
 function newPhoto(fruitId: string, stageId: string, photo: PhotoInput, takenOn: string): FruitPhoto {
-  return { id: crypto.randomUUID(), fruitId, stageId, takenOn, blob: photo.blob, width: photo.width, height: photo.height }
+  return { id: crypto.randomUUID(), fruitId, stageId, takenOn, addedAt: new Date().toISOString(), blob: photo.blob, width: photo.width, height: photo.height }
 }
 
 export async function createTrackedFruit(i: { cropId: string; stageId: string; name?: string; photo: PhotoInput; takenOn: string }): Promise<string> {

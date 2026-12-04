@@ -4,6 +4,7 @@ import { href } from '../../../shell/routes'
 import { messageFor, photosOf, usePhotoUrl, useFruitData } from '../data'
 import { changeCrop, deleteFruit, deletePhoto, renameFruit, setPhotoStage } from '../store'
 import type { FruitPhoto } from '../types'
+import { comparePhotos } from '../today'
 import CropPicker from '../ui/CropPicker'
 import StagePicker from '../ui/StagePicker'
 
@@ -54,7 +55,7 @@ export default function EditFruit({ id }: { id: string }) {
   if (!data) return null
   const fruit = data.fruits.find(f => f.id === id)
   if (!fruit) return <p>That fruit no longer exists. <a href={href({ name: 'fruits' })}>Back to Fruit tracker</a></p>
-  const photos = photosOf(data, id).sort((a, b) => b.takenOn.localeCompare(a.takenOn))
+  const photos = photosOf(data, id).sort((a, b) => comparePhotos(b, a))
   const crop = getCrop(fruit.cropId)
   const anyStale = photos.some(p => !getStage(fruit.cropId, p.stageId))
 

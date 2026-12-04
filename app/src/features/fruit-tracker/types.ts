@@ -17,6 +17,8 @@ export interface FruitPhoto {
   takenOn: string
   /** The stage the user chose for this photo. */
   stageId: string
+  /** ISO time it was saved: orders same-day photos. Absent on photos saved before it existed. */
+  addedAt?: string
   blob: Blob
   width: number
   height: number

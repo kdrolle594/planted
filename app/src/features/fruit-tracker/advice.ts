@@ -18,13 +18,16 @@ export function advise(stage: FruitStage, range: Range, photoDate: string, today
   if (stage.checkInstead) {
     return { kind: 'check-instead', ...stage.checkInstead, date: addDays(photoDate, CHECK_INSTEAD_AFTER) }
   }
-  const [min, max] = range
-  if (stage.readyToPick || min === 0) return { kind: 'pick-today' }
+  // Only a stage the crop file marks ready ever says "pick". A not-ready stage whose
+  // range starts at 0 (possible once ranges are learned) says "check" instead:
+  // e.g. closed ackee pods must never be told "pick today".
+  if (stage.readyToPick) return { kind: 'pick-today' }
 
+  const [min, max] = range
   const date = addDays(photoDate, Math.round((min + max) / 2))
   const elapsed = daysBetween(photoDate, today)
   const shown: Range = [Math.max(0, min - elapsed), Math.max(0, max - elapsed)]
-  if (date <= today) return { kind: 'check-now', range: shown }
+  if (min === 0 || date <= today) return { kind: 'check-now', range: shown }
   return { kind: 'come-back', date, daysFromToday: daysBetween(today, date), range: shown }
 }
 

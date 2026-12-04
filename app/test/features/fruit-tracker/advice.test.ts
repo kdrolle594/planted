@@ -16,9 +16,8 @@ describe('advise', () => {
     expect(advise(growing, [7, 21], '2026-12-01', '2026-12-15')).toEqual({ kind: 'check-now', range: [0, 7] })
     expect(advise(growing, [7, 21], '2026-12-01', '2026-12-30')).toEqual({ kind: 'check-now', range: [0, 0] })
   })
-  it('ready stage or a range starting at 0: pick today', () => {
+  it('ready stage: pick today', () => {
     expect(advise({ ...growing, readyToPick: true }, [0, 0], '2026-12-01', '2026-12-01')).toEqual({ kind: 'pick-today' })
-    expect(advise(growing, [0, 9], '2026-12-01', '2026-12-01').kind).toBe('pick-today')
   })
   it('sapodilla full size: scratch test a week after the photo, never a day count', () => {
     const full = getStage('sapodilla', 'full_size')!
@@ -54,5 +53,12 @@ describe('adviceLines', () => {
   })
   it('check instead', () => {
     expect(adviceLines('Sapodilla', growing, { kind: 'check-instead', short: 's', text: 'Scratch it.', date: '2026-12-08' }, '2026-12-04').detail).toBe('Scratch it.')
+  })
+})
+
+describe('advise never says "pick" for a stage that is not ready', () => {
+  it('a learned range starting at 0 on a non-ready stage gives check-now, not pick-today', () => {
+    const closed = getStage('ackee', 'red_closed')!
+    expect(advise(closed, [0, 6], '2026-12-04', '2026-12-04')).toEqual({ kind: 'check-now', range: [0, 6] })
   })
 })

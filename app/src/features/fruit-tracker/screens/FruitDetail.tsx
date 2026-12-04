@@ -3,7 +3,7 @@ import { getCrop, getStage } from '../../../content/catalog'
 import { parseLocal } from '../../../lib/dates'
 import { href } from '../../../shell/routes'
 import { pickRecords } from '../learnedRange'
-import { fruitLabel, latestPhoto } from '../today'
+import { comparePhotos, fruitLabel, latestPhoto } from '../today'
 import { askToKeepData, fruitAdvice, messageFor, photosOf, usePhotoUrl, useFruitData } from '../data'
 import { addPhoto, setPhotoStage, setPicked, type PhotoInput } from '../store'
 import type { FruitPhoto } from '../types'
@@ -70,7 +70,7 @@ export default function FruitDetail({ id, today }: { id: string; today: string }
   const photos = photosOf(data, id)
   const last = latestPhoto(photos)
   const advice = last && fruitAdvice(fruit.cropId, last.stageId, last.takenOn, today, pickRecords(data.fruits, data.photos))
-  const newestFirst = [...photos].reverse().sort((a, b) => b.takenOn.localeCompare(a.takenOn))
+  const newestFirst = [...photos].sort((a, b) => comparePhotos(b, a))
 
   return (
     <>

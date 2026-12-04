@@ -33,7 +33,7 @@ The user grows fruit trees on Grand Bahama. For a tree that's years old, the pla
    ```
    - **Confidence percentage** (the user asked for this instead of a source label). It is the model's **calibrated** confidence in the fruit-and-stage answer (plan.md lesson 8), so "87%" should be right about 87 times in 100.
    - **Day count + range.** The percentage is about the stage, not the days, so the range stays next to the number.
-   - **Action:** "Pick today" when the stage is ready-to-pick (or the low end of the range is 0). Otherwise "Come back <weekday or date>", using the middle of the range.
+   - **Action:** "Pick today" only when the stage is ready-to-pick. A stage that isn't ready never says "pick": if its range starts at 0 (possible once ranges are learned from the user's picks), it says "may be ready now, check it today" instead (changed 2026-12-04 after review: closed ackee pods must never be told "pick today"). Otherwise "Come back <weekday or date>", using the middle of the range.
 4. **"Not sure"** instead of guessing: below a confidence cutoff (tuned on validation data), for a fruit it doesn't know, or for a blurry photo. Suggest retaking the photo. **Sapodilla:** its skin barely changes as it ripens, so the late stages may be unreadable from a photo. In that case the app says so and describes the scratch test (green under the skin = not ready) instead of giving a number.
 5. **Today reminder:** "Come back Tue" adds an item to the home screen's Today list on that day (from the calendar design), e.g. "Check papaya (tree by the fence) — may be ready to pick".
 6. **Learning from your trees (approach 3, below):**

@@ -13,10 +13,15 @@ export function fruitLabel(cropName: string, name?: string): string {
   return name ? `${crop} (${name})` : crop
 }
 
-/** The latest photo: newest date; on the same date, the one added last. */
+/** Oldest first: by photo date, then by when it was saved. */
+export function comparePhotos(a: FruitPhoto, b: FruitPhoto): number {
+  return a.takenOn.localeCompare(b.takenOn) || (a.addedAt ?? '').localeCompare(b.addedAt ?? '')
+}
+
+/** The latest photo: newest date; on the same date, the one saved last. */
 export function latestPhoto(photos: FruitPhoto[]): FruitPhoto | undefined {
   let latest: FruitPhoto | undefined
-  for (const p of photos) if (!latest || p.takenOn >= latest.takenOn) latest = p
+  for (const p of photos) if (!latest || comparePhotos(p, latest) >= 0) latest = p
   return latest
 }
 

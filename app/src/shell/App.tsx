@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Home from './Home'
 import { href, parseRoute, type Route } from './routes'
-import { todayLocal } from '../lib/dates'
+import { useToday } from './useToday'
 import FruitsHome from '../features/fruit-tracker/screens/FruitsHome'
 import NewFruit from '../features/fruit-tracker/screens/NewFruit'
 import FruitDetail from '../features/fruit-tracker/screens/FruitDetail'
@@ -50,7 +50,7 @@ function Screen({ route, today }: { route: Route; today: string }) {
 
 export default function App() {
   const route = useRoute()
-  const today = todayLocal()
+  const today = useToday()
   return (
     <>
       <header className="app-header">
