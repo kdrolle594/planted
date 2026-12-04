@@ -1,0 +1,36 @@
+{
+  "id": "papaya",
+  "name": "Papaya",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young_green",
+      "name": "Young green",
+      "looksLike": "Small, dark green and hard, well under full size.",
+      "readyToPick": false,
+      "daysToPick": [60, 90]
+    },
+    {
+      "id": "full_size_green",
+      "name": "Full-size green",
+      "looksLike": "Full size but still all green, with no yellow streaks yet.",
+      "readyToPick": false,
+      "daysToPick": [10, 25]
+    },
+    {
+      "id": "mature_green",
+      "name": "Mature-green / color break",
+      "looksLike": "Skin turning lighter green with the first yellow streak or blush at the bottom end. Pick now and let it ripen indoors.",
+      "readyToPick": true,
+      "daysToPick": [0, 0]
+    },
+    {
+      "id": "past_pick",
+      "name": "Past pick (mostly yellow)",
+      "looksLike": "Mostly yellow or orange on the tree. Pick right away before birds and fruit flies find it.",
+      "readyToPick": true,
+      "daysToPick": [0, 0]
+    }
+  ]
+}

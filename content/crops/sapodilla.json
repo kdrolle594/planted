@@ -1,0 +1,26 @@
+{
+  "id": "sapodilla",
+  "name": "Sapodilla",
+  "group": "tree",
+  "source": "estimate",
+  "fruitStages": [
+    {
+      "id": "young",
+      "name": "Young",
+      "looksLike": "Small, hard fruit, clearly smaller than the mature fruit on the tree.",
+      "readyToPick": false,
+      "daysToPick": [60, 120]
+    },
+    {
+      "id": "full_size",
+      "name": "Full size",
+      "looksLike": "Full size with brown, slightly scurfy skin. The skin barely changes as it matures, so a photo can't tell if it's ready.",
+      "readyToPick": false,
+      "daysToPick": [0, 30],
+      "checkInstead": {
+        "short": "do the scratch test",
+        "text": "Scratch the skin lightly with a fingernail. Green underneath means not ready; brown or yellow-brown means ready to pick."
+      }
+    }
+  ]
+}
