@@ -9,3 +9,5 @@ dist/
 .superpowers/
 *.pdf
 .playwright-mcp/
+.claude/settings.local.json
+ml/.venv/
