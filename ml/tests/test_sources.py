@@ -90,3 +90,12 @@ def test_fetch_commands(tmp_path):
         ["curl", "-L", "-o", str(tmp_path / "u" / "download"), "https://e.com/f.zip"]
     with pytest.raises(ValueError):
         fetch_command(src("w", fetch="ftp:foo"), tmp_path)
+
+
+def test_wrong_types_are_refused(tmp_path):
+    with pytest.raises(ValueError, match="bad-one.*ship_ok"):
+        load_sources(write(tmp_path, entry(id="bad-one", ship="\"false\"")), "disease")
+    with pytest.raises(ValueError, match="bad-one.*checked_on"):
+        load_sources(write(tmp_path, entry(id="bad-one", checked="X").replace('checked_on = "X"', "checked_on = 2026-12-06")), "disease")
+    with pytest.raises(ValueError, match="bad-one.*models"):
+        load_sources(write(tmp_path, entry(id="bad-one", models='"disease"')), "disease")

@@ -42,6 +42,15 @@ def _parse(entry: dict, path: Path) -> Source:
     entry.setdefault("license_quote", "")
     entry.setdefault("checked_on", "")
     entry.setdefault("mapping", None)
+    for key in ("id", "url", "license", "license_quote", "checked_on", "role", "fetch"):
+        if not isinstance(entry[key], str):
+            raise ValueError(f"source {sid} in {path}: {key} must be a string")
+    if entry["mapping"] is not None and not isinstance(entry["mapping"], str):
+        raise ValueError(f"source {sid} in {path}: mapping must be a string")
+    if not isinstance(entry["ship_ok"], bool):
+        raise ValueError(f"source {sid} in {path}: ship_ok must be true or false (a bare boolean)")
+    if not isinstance(entry["models"], list) or not all(isinstance(m, str) for m in entry["models"]):
+        raise ValueError(f"source {sid} in {path}: models must be a list of strings")
     entry["models"] = tuple(entry["models"])
     if entry["role"] not in _ROLES:
         raise ValueError(f"source {sid} in {path}: unknown role {entry['role']!r}")
