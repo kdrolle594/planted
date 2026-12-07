@@ -13,6 +13,14 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--config", required=True, type=Path)
     m.add_argument("--raw", required=True, type=Path)
     m.add_argument("--out", required=True, type=Path)
+    t = sub.add_parser("train", help="fine-tune a backbone on a manifest (resumes from --run/last.pt)")
+    t.add_argument("--config", required=True, type=Path)
+    t.add_argument("--manifest", required=True, type=Path)
+    t.add_argument("--backbone", required=True)
+    t.add_argument("--run", required=True, type=Path, help="run dir, e.g. ml/runs/<model>/<run-name>")
+    t.add_argument(
+        "--no-pretrained", action="store_true", help="start from random weights (tests, offline use)"
+    )
     return parser
 
 
@@ -36,6 +44,23 @@ def _manifest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _train(args: argparse.Namespace) -> int:
+    from planted_ml.config import load_config
+    from planted_ml.manifest import labels_in, read_manifest
+    from planted_ml.train import train
+
+    cfg = load_config(args.config)
+    rows = read_manifest(args.manifest)
+    if not rows:
+        print(f"error: manifest {args.manifest} has no rows", file=sys.stderr)
+        return 1
+    best = train(
+        cfg, rows, labels_in(rows), args.backbone, args.run, pretrained=not args.no_pretrained
+    )
+    print(f"best checkpoint: {best}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -44,6 +69,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "manifest":
         return _manifest(args)
+    if args.command == "train":
+        return _train(args)
     return 0
 
 
