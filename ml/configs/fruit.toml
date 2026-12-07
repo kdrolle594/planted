@@ -1,0 +1,16 @@
+name = "fruit"
+unsupported_label = "not_a_supported_fruit"
+backbones = ["mobilenetv3_large_100", "efficientnet_b0"]
+test_roles = ["yard", "negative"]
+input_size = 224
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
+epochs = 20
+batch_size = 32
+lr = 1e-3
+weight_decay = 0.05
+seed = 0
+min_images_per_class = 30
+accept_precision = 0.90
+max_model_mb = 10.0
+judge_min_photos = 20

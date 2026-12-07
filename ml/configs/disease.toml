@@ -1,0 +1,17 @@
+name = "disease"
+unsupported_label = "unsupported"
+backbones = ["mobilenetv3_large_100", "efficientnet_b0"]
+test_roles = ["field", "negative"]
+input_size = 224
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
+epochs = 15
+batch_size = 64
+lr = 1e-3
+weight_decay = 0.05
+seed = 0
+min_images_per_class = 40
+accept_precision = 0.90
+max_model_mb = 10.0
+gate_top3 = 0.85
+judge_min_photos = 20
