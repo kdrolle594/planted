@@ -224,6 +224,11 @@ def _cells(line: str) -> list[str]:
     return [c.strip() for c in parts[1:-1]]
 
 
+def _is_separator(line: str, n: int) -> bool:
+    cells = _cells(line)
+    return len(cells) == n and all(re.fullmatch(r":?-{3,}:?", c) for c in cells)
+
+
 def test_report_files_and_experiment_row(tmp_path):
     r = _eval(KNOWN_PROBS, KNOWN_TARGETS, FRUIT_LABELS, FRUIT_TAX)
     run_dir = tmp_path / "run"
@@ -255,10 +260,12 @@ def test_report_files_and_experiment_row(tmp_path):
     before = exp.read_text(encoding="utf-8").splitlines()
     header = _cells(before[0])
     assert header[0] == "date" and header[-1] == "notes" and len(header) == 12
+    assert _is_separator(before[1], 12)  # without it the log never renders as a table
 
     append_experiment(r, exp, None, "first | try")
     after = exp.read_text(encoding="utf-8").splitlines()
     assert after[:-1] == before
+    assert len(after) >= 3 and _is_separator(after[1], 12)  # the new row sits below the separator
     row = dict(zip(header, _cells(after[-1])))
     assert len(_cells(after[-1])) == 12
     assert row["date"] == datetime.date.today().isoformat()
@@ -277,6 +284,18 @@ def test_report_files_and_experiment_row(tmp_path):
 
     append_experiment(r, exp, 4.31, "")  # one decimal: 4.31 -> "4.3"
     assert _cells(exp.read_text(encoding="utf-8").splitlines()[-1])[10] == "4.3"
+
+
+def test_append_experiment_creates_missing_log(tmp_path):
+    r = _eval(KNOWN_PROBS, KNOWN_TARGETS, FRUIT_LABELS, FRUIT_TAX)
+    exp = tmp_path / "new" / "experiments.md"
+    append_experiment(r, exp, None, "")
+    lines = exp.read_text(encoding="utf-8").splitlines()
+    real = (REPO_ROOT / "ml/experiments.md").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 3  # header, separator, the row
+    assert _cells(lines[0]) == _cells(real[0])  # same columns as the real log
+    assert _is_separator(lines[1], 12)
+    assert _cells(lines[2])[1:3] == ["fruit", "r1"]
 
 
 # --- CLI ------------------------------------------------------------------------------------

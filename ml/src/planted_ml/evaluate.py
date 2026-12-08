@@ -13,6 +13,10 @@ from planted_ml.config import ModelConfig
 from planted_ml.taxonomy import LabelInfo
 
 _CROP_KINDS = ("stage", "disease", "healthy")
+_EXPERIMENT_COLUMNS = (
+    "date", "model", "run", "backbone", "sources", "top-1", "top-3", "ECE after",
+    "not sure", "unsupported accepted", "MB", "notes",
+)
 
 
 @dataclass
@@ -301,7 +305,14 @@ def append_experiment(report: EvalReport, experiments_md: Path, size_mb: float |
     ]
     line = "| " + " | ".join(_cell(c) for c in cells) + " |\n"
     path = Path(experiments_md)
-    existing = path.read_text(encoding="utf-8") if path.exists() else ""
-    prefix = "" if not existing or existing.endswith("\n") else "\n"
+    if path.exists():
+        existing = path.read_text(encoding="utf-8")
+        prefix = "" if not existing or existing.endswith("\n") else "\n"
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        prefix = (
+            "| " + " | ".join(_EXPERIMENT_COLUMNS) + " |\n"
+            + "|" + "---|" * len(_EXPERIMENT_COLUMNS) + "\n"
+        )
     with open(path, "a", encoding="utf-8", newline="") as f:
         f.write(prefix + line)
