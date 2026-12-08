@@ -21,6 +21,15 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument(
         "--no-pretrained", action="store_true", help="start from random weights (tests, offline use)"
     )
+    e = sub.add_parser(
+        "evaluate", help="calibrate on val, report on test, log the run in ml/experiments.md"
+    )
+    e.add_argument("--config", required=True, type=Path)
+    e.add_argument("--manifest", required=True, type=Path)
+    e.add_argument("--run", required=True, type=Path, help="run dir holding best.pt")
+    e.add_argument(
+        "--experiments", type=Path, default=None, help="experiment log (default: ml/experiments.md)"
+    )
     return parser
 
 
@@ -61,6 +70,99 @@ def _train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _say(text: str) -> None:
+    """print() that survives consoles whose encoding lacks characters such as the ≥ sign."""
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        enc = sys.stdout.encoding or "ascii"
+        print(text.encode(enc, errors="replace").decode(enc))
+
+
+def _evaluate(args: argparse.Namespace) -> int:
+    try:
+        return _run_evaluate(args)
+    except ValueError as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+
+
+def _run_evaluate(args: argparse.Namespace) -> int:
+    import json
+
+    import torch
+
+    from planted_ml.calibrate import choose_cutoff, ece, fit_temperature, predict_logits, softmax
+    from planted_ml.config import REPO_ROOT, load_config
+    from planted_ml.evaluate import (
+        append_experiment,
+        evaluate,
+        gate_message,
+        unsupported_index,
+        write_report,
+    )
+    from planted_ml.manifest import read_manifest
+    from planted_ml.taxonomy import load_taxonomy
+    from planted_ml.train import load_checkpoint
+
+    cfg = load_config(args.config)
+    best = args.run / "best.pt"
+    if not best.exists():
+        raise ValueError(f"no checkpoint at {best}: train first")
+    rows = read_manifest(args.manifest)
+    val_rows = [r for r in rows if r.split == "val"]
+    test_rows = [r for r in rows if r.split == "test"]
+    if not val_rows:
+        raise ValueError(f"manifest {args.manifest} has no val rows to calibrate on")
+    if not test_rows:
+        raise ValueError(f"manifest {args.manifest} has no test rows to evaluate")
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model, meta = load_checkpoint(best, device=device)
+    if meta.get("config_name", cfg.name) != cfg.name:
+        raise ValueError(
+            f"checkpoint {best} is a {meta['config_name']} model but the config is {cfg.name}"
+        )
+    labels = meta["labels"]
+    taxonomy = load_taxonomy(cfg)
+    unsup = unsupported_index(labels, taxonomy)
+
+    val_logits, val_targets = predict_logits(model, val_rows, labels, cfg, device)
+    temperature = fit_temperature(val_logits, val_targets)
+    val_probs = softmax(val_logits, temperature)
+    cutoff = choose_cutoff(
+        val_probs, val_targets, -1 if unsup is None else unsup, cfg.accept_precision
+    )
+    calibration = {
+        "temperature": temperature,
+        "cutoff": cutoff,
+        "ece_before_val": ece(softmax(val_logits), val_targets),
+        "ece_after_val": ece(val_probs, val_targets),
+    }
+    (args.run / "calibration.json").write_text(json.dumps(calibration, indent=2), encoding="utf-8")
+
+    test_logits, test_targets = predict_logits(model, test_rows, labels, cfg, device)
+    report = evaluate(
+        softmax(test_logits, temperature),
+        test_targets,
+        labels,
+        taxonomy,
+        cfg,
+        temperature=temperature,
+        cutoff=cutoff,
+        ece_before=ece(softmax(test_logits), test_targets),
+        run=args.run.name,
+        backbone=meta["backbone"],
+        sources=meta.get("sources", []),
+    )
+    write_report(report, args.run)
+    experiments = args.experiments or REPO_ROOT / "ml" / "experiments.md"
+    append_experiment(report, experiments, None, "")
+    print(f"report: {args.run / 'report.md'}")
+    _say(gate_message(report, cfg))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -71,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         return _manifest(args)
     if args.command == "train":
         return _train(args)
+    if args.command == "evaluate":
+        return _evaluate(args)
     return 0
 
 
