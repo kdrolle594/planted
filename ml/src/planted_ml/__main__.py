@@ -9,6 +9,12 @@ def build_parser() -> argparse.ArgumentParser:
         description="Planted ML pipeline: fetch, manifest, train, evaluate, export.",
     )
     sub = parser.add_subparsers(dest="command", metavar="{fetch,manifest,train,evaluate,export}")
+    f = sub.add_parser("fetch", help="download the config's sources into --raw (skips ones already there)")
+    f.add_argument("--config", required=True, type=Path)
+    f.add_argument("--raw", required=True, type=Path)
+    f.add_argument(
+        "--sources", type=Path, default=None, help="source registry (default: ml/sources/sources.toml)"
+    )
     m = sub.add_parser("manifest", help="build the train/val/test manifest from raw data")
     m.add_argument("--config", required=True, type=Path)
     m.add_argument("--raw", required=True, type=Path)
@@ -46,6 +52,33 @@ def build_parser() -> argparse.ArgumentParser:
         "--experiments", type=Path, default=None, help="experiment log (default: ml/experiments.md)"
     )
     return parser
+
+
+def _fetch(args: argparse.Namespace) -> int:
+    import subprocess
+
+    from planted_ml.config import REPO_ROOT, load_config
+    from planted_ml.fetch import fetch_command
+    from planted_ml.sources import load_sources
+
+    try:
+        cfg = load_config(args.config)
+        sources = load_sources(args.sources or REPO_ROOT / "ml/sources/sources.toml", cfg.name)
+        for source in sources.values():
+            dest = args.raw / source.id
+            cmd = fetch_command(source, args.raw)
+            if cmd is None:
+                print(f"manual: {source.id} -- place its files in {dest} yourself")
+            elif dest.is_dir() and any(dest.iterdir()):
+                print(f"skip: {source.id} is already downloaded at {dest}")
+            else:
+                dest.mkdir(parents=True, exist_ok=True)
+                print(f"fetching {source.id}: {' '.join(cmd)}")
+                subprocess.run(cmd, check=True)
+    except (ValueError, OSError, subprocess.CalledProcessError) as err:
+        print(f"error: fetch failed: {err}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def _manifest(args: argparse.Namespace) -> int:
@@ -217,6 +250,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+    if args.command == "fetch":
+        return _fetch(args)
     if args.command == "manifest":
         return _manifest(args)
     if args.command == "train":
