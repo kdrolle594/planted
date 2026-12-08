@@ -258,3 +258,159 @@ def test_cli_export_errors(trained_run, tmp_path, capsys, make_sources):
     assert "error:" in err and "lab-b" in err
     assert tr.experiments.read_text(encoding="utf-8") == before
     assert not (tr.run_dir / "export").exists()
+
+
+# --- fix round 1: metadata, EXIF coverage, license gate -----------------------------------------
+
+GPS_IFD = 0x8825
+ORIENTATION = 0x0112
+
+
+def _val_row(path, label="papaya__mature_green", source="lab-a"):
+    from planted_ml.manifest import ManifestRow
+
+    return ManifestRow(str(path), label, source, "lab", f"extra-{path.stem}", "val", f"x{path.stem}")
+
+
+def _jpeg_segments(path):
+    """(marker, payload) for every APPn/COM segment before the image data."""
+    data = path.read_bytes()
+    assert data[:2] == b"\xff\xd8"
+    i, out = 2, []
+    while i < len(data) and data[i] == 0xFF:
+        marker = data[i + 1]
+        if marker == 0xDA:  # start of scan
+            break
+        length = int.from_bytes(data[i + 2 : i + 4], "big")
+        out.append((marker, data[i + 4 : i + 2 + length]))
+        i += 2 + length
+    return out
+
+
+def _photo_with_metadata(path):
+    from PIL import Image
+
+    rng = np.random.default_rng(1)
+    img = Image.fromarray(rng.integers(0, 256, size=(40, 56, 3), dtype=np.uint8), "RGB")
+    exif = Image.Exif()
+    exif[ORIENTATION] = 6
+    exif[0x010F] = "SecretPhoneMaker"  # Make
+    exif[0x0110] = "SecretPhoneModel"  # Model
+    exif[0x0132] = "2026:12:01 10:00:00"  # DateTime
+    exif[GPS_IFD] = {1: "N", 2: (25.0, 3.0, 0.0), 3: "W", 4: (77.0, 20.0, 0.0)}
+    xmp = b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><secret>yard location</secret></x:xmpmeta>'
+    img.save(path, "JPEG", quality=95, exif=exif.tobytes(), xmp=xmp, comment=b"secret comment")
+    # the source really carries what we must strip
+    with Image.open(path) as check:
+        assert check.getexif().get_ifd(GPS_IFD) and "xmp" in check.info
+    return path
+
+
+def test_parity_strips_photo_metadata_but_keeps_orientation(trained_run, tmp_path):
+    from PIL import Image
+
+    tr = trained_run
+    photo = _photo_with_metadata(tmp_path / "phone.jpg")
+    rows = [_val_row(photo)] + tr.rows  # first val row -> parity 0.jpg
+    out = tmp_path / "out"
+    export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=out, sources_path=tr.sources)
+    parity_file = out / "parity" / "0.jpg"
+    with Image.open(parity_file) as img:
+        exif = img.getexif()
+        assert dict(exif) == {ORIENTATION: 6}
+        assert not exif.get_ifd(GPS_IFD)
+        assert "xmp" not in img.info and "comment" not in img.info and "icc_profile" not in img.info
+    segments = _jpeg_segments(parity_file)
+    app1 = [p for m, p in segments if m == 0xE1]
+    assert len(app1) == 1 and app1[0].startswith(b"Exif\x00\x00")
+    assert not [m for m, _ in segments if m == 0xFE]  # no COM
+    assert not [m for m, _ in segments if 0xE2 <= m <= 0xEF]  # no ICC/other APPn
+    raw = parity_file.read_bytes()
+    for secret in (b"SecretPhone", b"yard location", b"secret comment", b"2026:12:01"):
+        assert secret not in raw
+    parity = json.loads((out / "parity" / "parity.json").read_text(encoding="utf-8"))
+    assert parity[0]["exifOrientation"] == 6
+    x = eval_tensor(load_rgb(parity_file), tr.cfg)
+    assert parity[0]["inputSum"] == pytest.approx(float(x.sum()), rel=1e-6)
+
+
+def test_parity_includes_a_rotated_photo(trained_run, tmp_path, make_image):
+    tr = trained_run
+    rotated = make_image(tmp_path / "rotated.jpg", size=(60, 40), color=(30, 160, 60), exif_orientation=6)
+    rows = tr.rows + [_val_row(rotated)]  # last val row: val_rows[:3] would miss it
+    out = tmp_path / "out"
+    export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=out, sources_path=tr.sources)
+    parity = json.loads((out / "parity" / "parity.json").read_text(encoding="utf-8"))
+    assert len(parity) == 3
+    assert all("exifOrientation" in e for e in parity)
+    turned = [e for e in parity if e["exifOrientation"] == 6]
+    assert len(turned) == 1
+    path = out / "parity" / turned[0]["file"]
+    assert load_rgb(path).size == load_rgb(rotated).size == (40, 60)  # rotation still applies
+    x = eval_tensor(load_rgb(path), tr.cfg)
+    assert turned[0]["inputSum"] == pytest.approx(float(x.sum()), rel=1e-6)
+
+
+@pytest.mark.parametrize("sources", [[], None])
+def test_ship_refuses_checkpoint_without_sources(trained_run, tmp_path, sources):
+    tr = trained_run
+    best = tr.run_dir / "best.pt"
+    ckpt = torch.load(best, weights_only=False)
+    if sources is None:
+        del ckpt["sources"]
+    else:
+        ckpt["sources"] = sources
+    torch.save(ckpt, best)
+    out = tmp_path / "out"
+    with pytest.raises(UnshippableDataError, match="sources"):
+        _export(tr, ship=True, out_dir=out)
+    assert not (out / "model.onnx").exists()
+
+
+def _odd_size_rows(tmp_path, n=3):
+    """Val rows from a val-only source; 64x80 so their parity copies are recognisable."""
+    from PIL import Image
+
+    rows = []
+    for i in range(n):
+        path = tmp_path / "labc" / f"{i}.jpg"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (64, 80), (200, 120, 30)).save(path, "JPEG")
+        rows.append(_val_row(path, source="lab-c"))
+    return rows
+
+
+def _parity_sizes(out):
+    from PIL import Image
+
+    sizes = []
+    for p in sorted((out / "parity").glob("*.jpg")):
+        with Image.open(p) as img:
+            sizes.append(img.size)
+    return sizes
+
+
+def test_ship_parity_uses_only_cleared_sources(trained_run, tmp_path, make_sources):
+    tr = trained_run
+    sources = make_sources(tmp_path / "s.toml", {"lab-a": True, "lab-b": True, "lab-c": False})
+    rows = _odd_size_rows(tmp_path) + tr.rows  # lab-c rows come first
+    shipped = tmp_path / "shipped"
+    manifest = export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=shipped, ship=True,
+                                sources_path=sources)
+    assert manifest["shipOk"] is True
+    assert len(_parity_sizes(shipped)) == 3
+    assert (64, 80) not in _parity_sizes(shipped)
+    # without --ship any val row may be used: unchanged behaviour
+    loose = tmp_path / "loose"
+    export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=loose, ship=False, sources_path=sources)
+    assert (64, 80) in _parity_sizes(loose)
+
+
+def test_ship_refused_when_no_cleared_val_rows(trained_run, tmp_path, make_sources):
+    tr = trained_run
+    sources = make_sources(tmp_path / "s.toml", {"lab-a": True, "lab-b": True, "lab-c": False})
+    rows = [r for r in tr.rows if r.split != "val"] + _odd_size_rows(tmp_path)
+    out = tmp_path / "out"
+    with pytest.raises(UnshippableDataError, match="parity"):
+        export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=out, ship=True, sources_path=sources)
+    assert not out.exists()

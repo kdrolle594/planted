@@ -18,14 +18,15 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 import torch
+from PIL import Image
 from onnxruntime.quantization import CalibrationDataReader, QuantFormat, QuantType, quantize_static
 from onnxruntime.quantization.shape_inference import quant_pre_process
 
 from planted_ml.config import REPO_ROOT, ModelConfig
 from planted_ml.evaluate import unsupported_index
 from planted_ml.manifest import ManifestRow
-from planted_ml.preprocess import eval_tensor, load_rgb, preprocess_spec
-from planted_ml.sources import assert_shippable, load_sources
+from planted_ml.preprocess import _has_transparency, eval_tensor, load_rgb, preprocess_spec
+from planted_ml.sources import UnshippableDataError, assert_shippable, load_sources
 from planted_ml.taxonomy import load_taxonomy
 from planted_ml.train import load_checkpoint
 
@@ -37,6 +38,7 @@ INT8_MIN_AGREEMENT = 0.99
 _EPS = 1e-9  # so 0.99 - 0.98 counts as exactly one point
 _MB = 1024 * 1024
 _VERSION_RE = re.compile(r"\d{4}-\d{2}-\d{2}\.\d+")
+_ORIENTATION = 0x0112  # EXIF Orientation
 CROP_ANSWER = "sum of label probabilities per crop (labels.json crop field)"
 
 
@@ -152,28 +154,60 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _copy_as_jpeg(src: Path, dst: Path) -> None:
-    """Copy JPEGs byte for byte (EXIF and all); re-encode anything else after load_rgb."""
-    with open(src, "rb") as f:
-        is_jpeg = f.read(3) == b"\xff\xd8\xff"
-    if is_jpeg:
-        shutil.copyfile(src, dst)
-    else:
-        load_rgb(src).save(dst, "JPEG", quality=95)
+def _orientation(path: Path) -> int | None:
+    """The raw EXIF Orientation tag of an image file, or None if it has none."""
+    with Image.open(path) as img:
+        return img.getexif().get(_ORIENTATION)
 
 
-def _parity(model_path: Path, val_rows: list[ManifestRow], cfg: ModelConfig, parity_dir: Path) -> None:
+def _write_parity_jpeg(src: Path, dst: Path) -> int:
+    """Re-encode `src` as a JPEG whose only metadata is its EXIF Orientation; return that value.
+
+    Parity files ship in the app and the repo is public, so GPS, camera make/model, timestamps,
+    thumbnails, XMP, MakerNotes, ICC profiles and comments are all dropped. The pixels are not
+    rotated: the Orientation tag is kept, so the app's EXIF handling is exercised as the user's
+    photo would be.
+    """
+    with Image.open(src) as raw:
+        orientation = raw.getexif().get(_ORIENTATION) or 1
+        img = raw.convert("RGBA") if _has_transparency(raw) else raw
+        if img.mode == "RGBA":
+            canvas = Image.new("RGBA", img.size, (255, 255, 255, 255))
+            img = Image.alpha_composite(canvas, img)
+        pixels = np.asarray(img.convert("RGB"))
+    clean = Image.fromarray(pixels, "RGB")  # fresh image: no .info carried over
+    exif = Image.Exif()
+    exif[_ORIENTATION] = orientation
+    clean.save(dst, "JPEG", quality=95, exif=exif.tobytes())
+    return int(orientation)
+
+
+def _parity_rows(pool: list[ManifestRow]) -> list[ManifestRow]:
+    """The first PARITY_IMAGES rows, swapping the last for an EXIF-rotated photo if none is rotated
+    and the pool has one, so the app's orientation handling is always checked when it can be."""
+    picks = list(pool[:PARITY_IMAGES])
+    if any(_orientation(Path(r.path)) not in (None, 1) for r in picks):
+        return picks
+    for row in pool[PARITY_IMAGES:]:
+        if _orientation(Path(row.path)) not in (None, 1):
+            picks[-1] = row
+            break
+    return picks
+
+
+def _parity(model_path: Path, rows: list[ManifestRow], cfg: ModelConfig, parity_dir: Path) -> None:
     parity_dir.mkdir(parents=True, exist_ok=True)
     session = _session(model_path)
     entries = []
-    for i, row in enumerate(val_rows[:PARITY_IMAGES]):
+    for i, row in enumerate(rows):
         name = f"{i}.jpg"
-        _copy_as_jpeg(Path(row.path), parity_dir / name)
+        orientation = _write_parity_jpeg(Path(row.path), parity_dir / name)
         x = eval_tensor(load_rgb(parity_dir / name), cfg)[None].numpy()
         probs = session.run(None, {"image": x})[0][0]
         top = np.argsort(-probs, kind="stable")[: min(5, len(probs))]
         entries.append({
             "file": name,
+            "exifOrientation": orientation,
             "inputSum": float(x.sum(dtype=np.float64)),
             "inputFirst10": [float(v) for v in x.reshape(-1)[:10]],
             "probsTop5": [[int(k), float(probs[k])] for k in top],
@@ -208,10 +242,29 @@ def export_artifacts(
         raise ValueError(
             f"checkpoint {best} was trained at {meta['input_size']}px but the config says {cfg.input_size}px"
         )
-    sources = list(meta.get("sources", []))
+    all_val = [r for r in manifest_rows if r.split == "val"]
+    if not all_val:
+        raise ValueError("no val rows in the manifest: export needs them to check int8 and build parity")
     if ship:
+        sources = meta.get("sources")
+        if not sources:
+            raise UnshippableDataError(
+                f"checkpoint {best} lists no training sources, so their licenses cannot be checked"
+            )
+        sources = list(sources)
         registry = load_sources(Path(sources_path or REPO_ROOT / "ml/sources/sources.toml"), cfg.name)
         assert_shippable(sources, registry)
+        # Parity photos ship in the app too: only from sources cleared for shipping (R8).
+        parity_pool = [r for r in all_val if r.source in registry and registry[r.source].ship_ok]
+        if not parity_pool:
+            blocked = sorted({r.source for r in all_val})
+            raise UnshippableDataError(
+                "no val photo from a source cleared for shipping to use as a parity fixture; "
+                f"val sources: {', '.join(blocked) or 'none'}"
+            )
+    else:
+        sources = list(meta.get("sources", []))
+        parity_pool = all_val
 
     calibration = _read_json(run_dir / "calibration.json", "temperature and cutoff")
     metrics = _read_json(run_dir / "metrics.json", "test metrics")
@@ -219,9 +272,7 @@ def export_artifacts(
     taxonomy = load_taxonomy(cfg)
     unsup = unsupported_index(labels, taxonomy)
 
-    val_rows = [r for r in manifest_rows if r.split == "val"][:MAX_VAL_IMAGES]
-    if not val_rows:
-        raise ValueError("no val rows in the manifest: export needs them to check int8 and build parity")
+    val_rows = all_val[:MAX_VAL_IMAGES]
     targets = []
     for row in val_rows:
         if row.label not in labels:
@@ -259,7 +310,7 @@ def export_artifacts(
                 "part": getattr(info, "part", None),
             })
         (files / "labels.json").write_text(json.dumps(label_entries, indent=2), encoding="utf-8")
-        _parity(files / "model.onnx", val_rows, cfg, files / "parity")
+        _parity(files / "model.onnx", _parity_rows(parity_pool), cfg, files / "parity")
 
         s = cfg.input_size
         manifest = {
