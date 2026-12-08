@@ -55,6 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _fetch(args: argparse.Namespace) -> int:
+    import os
+    import shutil
     import subprocess
 
     from planted_ml.config import REPO_ROOT, load_config
@@ -66,15 +68,19 @@ def _fetch(args: argparse.Namespace) -> int:
         sources = load_sources(args.sources or REPO_ROOT / "ml/sources/sources.toml", cfg.name)
         for source in sources.values():
             dest = args.raw / source.id
-            cmd = fetch_command(source, args.raw)
+            partial = args.raw / f"{source.id}.partial"
+            cmd = fetch_command(source, args.raw, partial)
             if cmd is None:
                 print(f"manual: {source.id} -- place its files in {dest} yourself")
             elif dest.is_dir() and any(dest.iterdir()):
                 print(f"skip: {source.id} is already downloaded at {dest}")
             else:
-                dest.mkdir(parents=True, exist_ok=True)
+                shutil.rmtree(partial, ignore_errors=True)
+                partial.mkdir(parents=True)
                 print(f"fetching {source.id}: {' '.join(cmd)}")
                 subprocess.run(cmd, check=True)
+                shutil.rmtree(dest, ignore_errors=True)  # only an empty leftover can be here
+                os.replace(partial, dest)
     except (ValueError, OSError, subprocess.CalledProcessError) as err:
         print(f"error: fetch failed: {err}", file=sys.stderr)
         return 1

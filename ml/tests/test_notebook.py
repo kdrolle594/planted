@@ -5,6 +5,7 @@ import nbformat
 
 from planted_ml.config import REPO_ROOT
 
+NL = chr(10)
 NB = REPO_ROOT / "ml" / "notebooks" / "train.ipynb"
 
 
@@ -33,11 +34,34 @@ def test_notebook_valid_and_only_calls_cli():
             assert i > 0 and nb.cells[i - 1].cell_type == "markdown"
 
 
+def code_text():
+    lines = []
+    for c in load().cells:
+        if c.cell_type == "code":
+            lines += [l for l in c.source.splitlines() if not l.lstrip().startswith("#")]
+            lines = [l.split("  # ")[0] for l in lines]
+    return NL.join(lines)
+
+
+def cell_with(sub):
+    nb = load()
+    hits = [c.source for c in nb.cells if c.cell_type == "code" and f"planted_ml {sub}" in c.source]
+    assert len(hits) == 1
+    return NL.join(l for l in hits[0].splitlines() if not l.lstrip().startswith("#"))
+
+
 def test_notebook_clone_params_and_drive_runs():
-    text = "\n".join(c.source for c in load().cells)
+    text = code_text()
     assert "https://github.com/kdrolle594/planted" in text
     assert 'BRANCH = "master"' in text
     assert "git clone --depth 1 -b $BRANCH" in text
-    assert "/content/drive/MyDrive/Planted/runs/$MODEL/$RUN" in text
-    assert "/content/drive/MyDrive/Planted/experiments.md" in text
-    assert "--ship" in text
+    assert 'DRIVE = "/content/drive/MyDrive/Planted"' in text
+    assert 'RUN_DIR=f"{DRIVE}/runs/{MODEL}/{RUN}"' in text
+    assert 'RUNS=f"{DRIVE}/runs/{MODEL}"' in text
+    assert 'EXPERIMENTS=f"{DRIVE}/experiments.md"' in text
+    for sub in ("train", "evaluate", "export"):
+        assert "--run $RUN_DIR" in cell_with(sub), sub
+    assert "--out $RUNS/manifest.csv" in cell_with("manifest")
+    for sub in ("evaluate", "export"):
+        assert "--experiments $EXPERIMENTS" in cell_with(sub), sub
+    assert "--ship" not in text

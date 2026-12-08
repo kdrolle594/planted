@@ -74,3 +74,61 @@ def test_failed_command_exits_1(tmp_path, monkeypatch, capsys):
     code = main(["fetch", "--config", str(CONFIG), "--raw", str(raw), "--sources", str(sources)])
     assert code == 1
     assert "error:" in capsys.readouterr().err
+
+
+def _args(tmp_path, fetch):
+    sources = tmp_path / "sources.toml"
+    sources.write_text(ENTRY.format(id="pv", fetch=fetch), encoding="utf-8")
+    raw = tmp_path / "raw"
+    raw.mkdir(exist_ok=True)
+    return ["fetch", "--config", str(CONFIG), "--raw", str(raw), "--sources", str(sources)], raw
+
+
+def test_failed_fetch_leaves_no_final_folder_and_is_retried(tmp_path, monkeypatch):
+    argv, raw = _args(tmp_path, "url:https://example.com/x.zip")
+    calls = []
+
+    def boom(cmd, **kw):
+        calls.append(cmd)
+        (raw / "pv.partial").mkdir(exist_ok=True)
+        (raw / "pv.partial" / "half").write_bytes(b"x")
+        raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(subprocess, "run", boom)
+    assert main(argv) == 1
+    assert not (raw / "pv").exists()
+    assert main(argv) == 1
+    assert len(calls) == 2
+
+
+def test_leftover_partial_is_cleared_and_retried(tmp_path, monkeypatch):
+    argv, raw = _args(tmp_path, "url:https://example.com/x.zip")
+    (raw / "pv.partial").mkdir()
+    (raw / "pv.partial" / "stale").write_bytes(b"x")
+    seen = []
+
+    def fake(cmd, **kw):
+        seen.append(((raw / "pv.partial").is_dir(), list((raw / "pv.partial").iterdir())))
+        (raw / "pv.partial" / "new").write_bytes(b"y")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 0
+    assert seen == [(True, [])]
+    assert (raw / "pv" / "new").exists() and not (raw / "pv" / "stale").exists()
+
+
+def test_success_promotes_partial_and_command_targets_partial(tmp_path, monkeypatch):
+    argv, raw = _args(tmp_path, "kaggle:o/d")
+    cmds = []
+
+    def fake(cmd, **kw):
+        cmds.append(cmd)
+        (raw / "pv.partial").mkdir(exist_ok=True)
+        (raw / "pv.partial" / "a.jpg").write_bytes(b"x")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 0
+    assert str(raw / "pv.partial") in cmds[0]
+    assert (raw / "pv" / "a.jpg").exists() and not (raw / "pv.partial").exists()

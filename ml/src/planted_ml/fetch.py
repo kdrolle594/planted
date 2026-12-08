@@ -3,9 +3,9 @@ from pathlib import Path
 from planted_ml.sources import Source
 
 
-def fetch_command(source: Source, raw_dir: Path) -> list[str] | None:
-    """Shell command that downloads a source into raw_dir/<id>, or None if manual."""
-    dest = raw_dir / source.id
+def fetch_command(source: Source, raw_dir: Path, dest: Path | None = None) -> list[str] | None:
+    """Shell command that downloads a source into dest (default raw_dir/<id>), or None if manual."""
+    dest = dest if dest is not None else raw_dir / source.id
     spec = source.fetch
     if spec == "manual":
         return None
