@@ -3,6 +3,7 @@
 import csv
 import datetime
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -316,3 +317,42 @@ def append_experiment(report: EvalReport, experiments_md: Path, size_mb: float |
         )
     with open(path, "a", encoding="utf-8", newline="") as f:
         f.write(prefix + line)
+
+
+def _split_cells(line: str) -> list[str] | None:
+    """Cells of a markdown table row (escaped pipes kept as written), or None if not a row."""
+    s = line.strip()
+    if not (s.startswith("|") and s.endswith("|") and len(s) > 1):
+        return None
+    parts = re.split(r"(?<!\\)\|", s)
+    return [c.strip() for c in parts[1:-1]]
+
+
+def set_experiment_size(experiments_md: Path, model: str, run: str, size_mb: float) -> None:
+    """Fill the MB cell of the last row whose model and run match; print a note if none does."""
+    path = Path(experiments_md)
+    note = f"note: no row for the {model} model, run {run} in {path}; model size not logged"
+    if not path.exists():
+        print(note)
+        return
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines(keepends=True)
+    want_model, want_run = _cell(model), _cell(run)
+    i_model = _EXPERIMENT_COLUMNS.index("model")
+    i_run = _EXPERIMENT_COLUMNS.index("run")
+    i_mb = _EXPERIMENT_COLUMNS.index("MB")
+    for k in range(len(lines) - 1, -1, -1):
+        cells = _split_cells(lines[k])
+        if (
+            cells is not None
+            and len(cells) == len(_EXPERIMENT_COLUMNS)
+            and cells[i_model] == want_model
+            and cells[i_run] == want_run
+        ):
+            cells[i_mb] = f"{size_mb:.1f}"
+            ending = lines[k][len(lines[k].rstrip("\r\n")):]
+            lines[k] = "| " + " | ".join(cells) + " |" + ending
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write("".join(lines))
+            return
+    print(note)

@@ -30,6 +30,21 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument(
         "--experiments", type=Path, default=None, help="experiment log (default: ml/experiments.md)"
     )
+    x = sub.add_parser("export", help="write model.onnx, labels.json and model-manifest.json for the app")
+    x.add_argument("--config", required=True, type=Path)
+    x.add_argument("--manifest", required=True, type=Path)
+    x.add_argument("--run", required=True, type=Path, help="evaluated run dir (best.pt, calibration.json)")
+    x.add_argument("--version", required=True, help="model version, YYYY-MM-DD.N")
+    x.add_argument(
+        "--ship", action="store_true", help="refuse unless every training source is cleared to ship"
+    )
+    x.add_argument("--out", type=Path, default=None, help="output dir (default: <run>/export)")
+    x.add_argument(
+        "--sources", type=Path, default=None, help="source registry (default: ml/sources/sources.toml)"
+    )
+    x.add_argument(
+        "--experiments", type=Path, default=None, help="experiment log (default: ml/experiments.md)"
+    )
     return parser
 
 
@@ -163,6 +178,39 @@ def _run_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export(args: argparse.Namespace) -> int:
+    from planted_ml.sources import UnshippableDataError
+
+    try:
+        return _run_export(args)
+    except (ValueError, UnshippableDataError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+
+
+def _run_export(args: argparse.Namespace) -> int:
+    from planted_ml.config import REPO_ROOT, load_config
+    from planted_ml.evaluate import set_experiment_size
+    from planted_ml.export import export_artifacts
+    from planted_ml.manifest import read_manifest
+
+    cfg = load_config(args.config)
+    out_dir = args.out or args.run / "export"
+    manifest = export_artifacts(
+        cfg, args.run, read_manifest(args.manifest), args.version,
+        out_dir=out_dir, ship=args.ship, sources_path=args.sources,
+    )
+    size_mb = manifest["bytes"] / 1024 / 1024
+    experiments = args.experiments or REPO_ROOT / "ml" / "experiments.md"
+    set_experiment_size(experiments, cfg.name, args.run.name, size_mb)
+    print(f"model: {out_dir / manifest['file']}")
+    print(
+        f"{manifest['precision']}, {size_mb:.1f} MB, version {manifest['version']}, "
+        f"shipOk {str(manifest['shipOk']).lower()}"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -175,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
         return _train(args)
     if args.command == "evaluate":
         return _evaluate(args)
+    if args.command == "export":
+        return _export(args)
     return 0
 
 

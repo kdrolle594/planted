@@ -15,6 +15,7 @@ from planted_ml.evaluate import (
     crop_probs,
     evaluate,
     gate_message,
+    set_experiment_size,
     write_report,
 )
 from planted_ml.manifest import ManifestRow
@@ -371,3 +372,44 @@ def test_cli_evaluate_missing_checkpoint(tmp_path, make_image, capsys):
     assert code == 1
     assert "error:" in capsys.readouterr().err
     assert not (tmp_path / "exp.md").exists()
+
+
+# --- set_experiment_size ----------------------------------------------------------------------
+
+
+def _log_with_rows(tmp_path):
+    exp = tmp_path / "experiments.md"
+    shutil.copy(REPO_ROOT / "ml/experiments.md", exp)
+    fruit = _eval(KNOWN_PROBS, KNOWN_TARGETS, FRUIT_LABELS, FRUIT_TAX, run="r1")
+    disease = dataclasses.replace(fruit, model="disease")
+    append_experiment(fruit, exp, None, "first")
+    append_experiment(disease, exp, None, "same run name, other model")
+    append_experiment(fruit, exp, None, "second")
+    append_experiment(disease, exp, None, "other model, last row")
+    return exp
+
+
+def test_set_experiment_size_updates_last_matching_row(tmp_path):
+    exp = _log_with_rows(tmp_path)
+    before = exp.read_text(encoding="utf-8").splitlines()
+    set_experiment_size(exp, "fruit", "r1", 4.31)
+    after = exp.read_text(encoding="utf-8").splitlines()
+    assert len(after) == len(before)
+    changed = [i for i, (a, b) in enumerate(zip(before, after)) if a != b]
+    assert changed == [len(before) - 2]  # the second fruit row, not the disease row after it
+    cells = _cells(after[-2])
+    assert cells[1:3] == ["fruit", "r1"] and cells[10] == "4.3" and cells[11] == "second"
+    assert _cells(before[-2])[:10] == cells[:10]
+
+    set_experiment_size(exp, "disease", "r1", 12.0)
+    assert _cells(exp.read_text(encoding="utf-8").splitlines()[-1])[10] == "12.0"
+
+
+def test_set_experiment_size_no_match_is_a_note(tmp_path, capsys):
+    exp = _log_with_rows(tmp_path)
+    before = exp.read_text(encoding="utf-8")
+    set_experiment_size(exp, "fruit", "r2", 1.0)
+    set_experiment_size(tmp_path / "missing.md", "fruit", "r1", 1.0)
+    assert exp.read_text(encoding="utf-8") == before
+    assert not (tmp_path / "missing.md").exists()
+    assert "no row" in capsys.readouterr().out
