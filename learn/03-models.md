@@ -5,13 +5,13 @@
 There are two models. The **fruit model** looks at a fruit photo and says which stage it is in (for example "papaya, full-size green"). The **disease model** looks at a leaf photo and says what is wrong with it (or that it's healthy). Both are built by the same code in `ml/`. Only the settings and the photos differ: `ml/configs/fruit.toml` and `ml/configs/disease.toml`.
 
 ## What a classifier is
-A **classifier** is a function. A photo goes in. A list of scores comes out, one score per possible answer. Each possible answer is a **label**, like `papaya__full-size-green` or `tomato__early_blight`. The biggest score is the model's answer.
+A **classifier** is a function. A photo goes in. A list of scores comes out, one score per possible answer. Each possible answer is a **label**, like `papaya__full_size_green` or `tomato__early_blight`. The biggest score is the model's answer.
 
 From lesson 1 you know a photo is just an array of numbers. A classifier turns those numbers into scores. It learns how by being shown thousands of photos with the right label attached. That's **training**.
 
 The labels come from `content/crops/*.json` (fruit stages) and `ml/configs/disease_labels.toml` (diseases, pests, healthy). Every model also gets one extra label for "this isn't something I know". It is `not_a_supported_fruit` for fruit and `unsupported` for disease. It's built in [`taxonomy.py`](../ml/src/planted_ml/taxonomy.py).
 
-**Try this:** open `ml/configs/disease_labels.toml` and count the labels. Which crop has the most?
+**Try this:** open `content/crops/papaya.json` and count the entries under `fruitStages`. Each one becomes a fruit label such as `papaya__full_size_green`. (The disease list in `ml/configs/disease_labels.toml` is empty for now. Once it has entries, count those too and see which crop has the most.)
 
 ## Where the photos come from
 Every photo collection we use gets an entry in `ml/sources/sources.toml` (the list is being filled in as each collection is checked). For each one it records the web address, the license, a quote from the license, and the day we checked it. It also records one yes/no answer, `ship_ok`: *are we allowed to share a model trained on this?* Each source also has a **role**:
@@ -37,12 +37,12 @@ We try two backbones, `mobilenetv3_large_100` and `efficientnet_b0`. Both are sm
 While training:
 - **Augmentation** (lesson 1): each time a photo is shown, it's randomly cropped, flipped, brightened and sometimes blurred. See `train_transform` in [`preprocess.py`](../ml/src/planted_ml/preprocess.py).
 - **Class weights**: rare labels get a bit more say, so the model doesn't just learn the common ones. See [`dataset.py`](../ml/src/planted_ml/dataset.py).
-- After every **epoch** (one pass over all the training photos) the run saves a checkpoint file `last.pt`. If Colab disconnects, rerun the train cell. It **continues from the last finished epoch**. Don't change settings like `epochs` or `batch_size` partway through a run; the saved progress wouldn't match them.
+- After every **epoch** (one pass over all the training photos) the run saves a checkpoint file `last.pt`. If Colab disconnects, reconnect and rerun the settings cell and Steps 1-4 first, because Colab wipes its runtime and the `/content/Planted` code copy. Then rerun the train cell. It **continues from the last finished epoch**. Don't change settings like `epochs` or `batch_size` partway through a run; the saved progress wouldn't match them.
 
 **Try this:** in `ml/configs/fruit.toml`, change `epochs` from 20 to 5 *before* a fresh run. How much worse is the result in `report.md`?
 
 ## Train, validation and test
-We split the photos into three piles, in [`manifest.py`](../ml/src/planted_ml/manifest.py):
+The **manifest** is a spreadsheet (a CSV file) listing every usable photo, its label, and which pile it belongs to. We split the photos into three piles, in [`manifest.py`](../ml/src/planted_ml/manifest.py):
 
 - **train**: the model learns from these.
 - **val** (validation): used to *tune* things while we build, like the "not sure" cutoff below.
@@ -85,7 +85,7 @@ The test grade, in [`evaluate.py`](../ml/src/planted_ml/evaluate.py), has a few 
 
 **The crop answer.** The disease model also answers "what crop is this?". It adds up the probabilities of each crop's labels and picks the crop with the highest total. Example: `tomato__early_blight` 30% + `tomato__healthy` 25% + `tomato__leaf_mold` 10% = tomato 65%. Beats pepper at 20%, even though no single tomato label topped 30%. The app uses this for the line "Tomato · healthy".
 
-**Try this:** open `report.md` after a run. Find the two labels that get confused most in the confusion matrix. Do they look alike in real life?
+**Try this:** after a run, open `report.md` for the tables per label and per crop. Then open `confusion.csv` in the same run folder (rows are the true label, columns are what the model said). Find the two labels that get confused most. Do they look alike in real life?
 
 ## What the export files are
 `export` ([`export.py`](../ml/src/planted_ml/export.py)) writes the files the phone app will download:
@@ -106,7 +106,7 @@ If not, it ships the full-size model. It also refuses a file over `max_model_mb`
 
 **The shipping check.** Run `export` with `--ship` for a real release. It refuses unless every training source, *and* every source of the parity photos, is licensed to share (`ship_ok = true`). Without `--ship` you get a test-only model, marked `shipOk false` in the manifest. See `assert_shippable` in [`sources.py`](../ml/src/planted_ml/sources.py).
 
-**Try this:** run `python -m planted_ml export` without `--ship`, then open `model-manifest.json`. Find `precision`, `bytes` and `shipOk`.
+**Try this:** run the notebook's export cell as it is. It runs without `--ship`. The files land in `<run>/export/` on Drive. Open `model-manifest.json` there. Find `precision`, `bytes` and `shipOk`.
 
 ## Running it: the Colab notebook
 Training needs a GPU, which most laptops lack. So we use the free one on Google Colab: [`ml/notebooks/train.ipynb`](../ml/notebooks/train.ipynb). It's a short checklist of cells. Each cell runs one command of `python -m planted_ml` (the entry point is [`__main__.py`](../ml/src/planted_ml/__main__.py)): `fetch`, `manifest`, `train`, `evaluate`, `export`.
@@ -116,13 +116,15 @@ Where things live:
 - **The code** is cloned from `https://github.com/kdrolle594/planted` each session. Colab's own disk is wiped when it disconnects, so nothing you need is kept there.
 - **Everything else is on Google Drive**, under `MyDrive/Planted/`: the downloaded photos (`data/raw`), the manifest, each run (`runs/<model>/<run>`), and the experiment log (`experiments.md`).
 
+**Try this:** open the notebook in Colab and read only the cell comments, top to bottom, without running anything. Then find which Step writes `report.md`. (Running cells is optional and costs nothing, but reading is safest.)
+
 After a run, copy the new row from the Drive `experiments.md` into `ml/experiments.md` in the repo (or ask Claude to). Each row is one run: date, model, backbone, sources, top-1, top-3, not-sure rate, size.
 
 ## How to retrain when more tracked photos come in
 As you use the Fruit tracker, you collect more labelled photos of your own trees. They're the best training data we have, because they match your yard. To fold them in:
 
 1. In the app, **Export photos** (see note 2). You get a `.zip`.
-2. Unzip it as a new folder inside `MyDrive/Planted/data/raw/<id>/`, where `<id>` is the source id of the `yard` (tracker) entry in `ml/sources/sources.toml`. Keep earlier exports there too; if two exports hold the same photo, the newer one wins.
+2. Unzip it as a new folder inside `MyDrive/Planted/data/raw/<id>/`, where `<id>` is the source id of the `yard` (tracker) entry in `ml/sources/sources.toml`. Keep each export's own folder name (it starts with its date), since when two exports hold the same photo the one with the newer date wins. Keep earlier exports there too.
 3. Open the notebook. Set a **new** `RUN` name. A new manifest needs a new run folder.
 4. Run the cells top to bottom: manifest (read its report), train, evaluate.
 5. Compare the new row in `experiments.md` with the old one. Better? Export a new `VERSION`.
@@ -136,6 +138,10 @@ As you use the Fruit tracker, you collect more labelled photos of your own trees
 - **Leakage**: test or val photos that secretly twin a training photo.
 - **Logits / softmax / temperature**: raw scores, turning scores into percentages, and the dial that makes the percentages honest.
 - **ECE**: how far "x% sure" is from the true hit rate.
+- **Gate**: a minimum score a model must reach (disease: top-3 of 85%) before we call it good enough.
+- **Parity**: the app and Python giving the same answers on the same photos. `parity/` holds the test photos.
+- **EXIF**: hidden data inside a photo file (GPS location, phone model, rotation).
+- **Manifest**: the CSV listing every photo, its label and its pile.
 - **Top-1 / top-3**: right answer is first, or in the best three.
 - **Confusion matrix**: true label versus predicted label, as a grid.
 - **ONNX / int8**: a portable model file, and a smaller, rounder way to store its numbers.
