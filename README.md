@@ -27,3 +27,30 @@ npm run preview    # serve the production build locally
 - `app/src/features/fruit-tracker/`: the Fruit tracker feature.
 - `app/src/content/`: loads and checks the crop files in `content/crops/`. A bad edit fails the tests and the build.
 - `app/src/db.ts`: the one on-device database; each feature owns its tables.
+
+## Train the models
+
+The two models (fruit stage and plant disease) are trained with the code in `ml/`. Plain-language story: [learn/03-models.md](learn/03-models.md). The real training runs on a free Colab GPU: [ml/notebooks/train.ipynb](ml/notebooks/train.ipynb). You only need a local setup to run the tests or poke at the code.
+
+Needs Python 3.12. On Windows (PowerShell or Git Bash), from the repo root:
+
+```bash
+py -3.12 -m venv ml/.venv
+ml/.venv/Scripts/pip install -e "ml[dev]"
+```
+
+That installs everything except PyTorch. For a CPU-only PyTorch on your PC (no GPU needed), also run the note from the top of `ml/requirements-lock.txt`:
+
+```bash
+ml/.venv/Scripts/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+Colab brings its own PyTorch, so the notebook skips this.
+
+Run the tests (136 should pass):
+
+```bash
+ml/.venv/Scripts/python -m pytest ml/tests -q
+```
+
+The command line steps, in order: `python -m planted_ml fetch | manifest | train | evaluate | export`. Run `python -m planted_ml --help` for the options.
