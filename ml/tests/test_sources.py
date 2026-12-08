@@ -99,3 +99,62 @@ def test_wrong_types_are_refused(tmp_path):
         load_sources(write(tmp_path, entry(id="bad-one", checked="X").replace('checked_on = "X"', "checked_on = 2026-12-06")), "disease")
     with pytest.raises(ValueError, match="bad-one.*models"):
         load_sources(write(tmp_path, entry(id="bad-one", models='"disease"')), "disease")
+
+
+def _zip(path, members):
+    import zipfile
+
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in members.items():
+            z.writestr(name, data)
+
+
+def test_unpack_extracts_zip_and_removes_download(tmp_path):
+    from planted_ml.fetch import unpack
+
+    _zip(tmp_path / "download", {"top/healthy/a.jpg": b"x", "top/sick/b.jpg": b"y"})
+    unpack(tmp_path)
+    assert (tmp_path / "top" / "healthy" / "a.jpg").read_bytes() == b"x"
+    assert (tmp_path / "top" / "sick" / "b.jpg").exists()
+    assert not (tmp_path / "download").exists()
+
+
+def test_unpack_extracts_tgz(tmp_path):
+    import io
+    import tarfile
+
+    from planted_ml.fetch import unpack
+
+    with tarfile.open(tmp_path / "download", "w:gz") as t:
+        info = tarfile.TarInfo("flower_photos/daisy/a.jpg")
+        info.size = 1
+        t.addfile(info, io.BytesIO(b"x"))
+    unpack(tmp_path)
+    assert (tmp_path / "flower_photos" / "daisy" / "a.jpg").read_bytes() == b"x"
+    assert not (tmp_path / "download").exists()
+
+
+def test_unpack_leaves_non_archives_and_missing_downloads_alone(tmp_path):
+    from planted_ml.fetch import unpack
+
+    unpack(tmp_path)  # nothing downloaded: no error
+    (tmp_path / "download").write_bytes(b"just some bytes")
+    unpack(tmp_path)
+    assert (tmp_path / "download").read_bytes() == b"just some bytes"
+
+
+def test_unpack_refuses_paths_outside_dest(tmp_path):
+    import io
+    import tarfile
+
+    from planted_ml.fetch import unpack
+
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    with tarfile.open(dest / "download", "w") as t:
+        info = tarfile.TarInfo("../evil.txt")
+        info.size = 1
+        t.addfile(info, io.BytesIO(b"x"))
+    with pytest.raises(ValueError, match="evil"):
+        unpack(dest)
+    assert not (tmp_path / "evil.txt").exists()

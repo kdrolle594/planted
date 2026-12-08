@@ -1,1 +1,292 @@
-sources = []
+# Source registry: every dataset a model may train on, with its license as checked on its
+# official page. ship_ok = true only when the quoted terms allow use in a public, free app.
+# Sources with models = [] were checked and are NOT used (license or crop reasons); they stay
+# here so the check is not repeated from memory.
+#
+# Mendeley Data entries: license text is the dataset page's "Licence" field (read through
+# data.mendeley.com/public-api/datasets/<id>, the data behind the page). url: fetches download
+# one zip and unpack it (planted_ml.fetch.unpack). Only original (non-augmented) images are
+# mapped; augmented copies are skipped so the same leaf can't land in two splits.
+#
+# Roles: "field" = photos of leaves on the plant in real growing conditions (these are what
+# the gate tests on); "lab" = plain or controlled backgrounds, or setting not stated.
+
+# ---------------------------------------------------------------- general (many crops)
+
+# USER CHECK: the GitHub repo has no LICENSE file. The license below is from the dataset
+# card the author (Mohanty) publishes on Hugging Face, which the GitHub README links as the
+# recommended way to get the data. CC BY-SA allows use in a public app with attribution;
+# ShareAlike may also require the model (if it counts as an adaptation) to be offered under
+# CC BY-SA. Decide before shipping with --ship.
+[[sources]]
+id = "plantvillage"
+models = ["disease"]
+url = "https://huggingface.co/datasets/mohanty/PlantVillage"
+license = "CC BY-SA 3.0"
+license_quote = "license: cc-by-sa-3.0"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "lab"
+fetch = "git:https://github.com/spMohanty/PlantVillage-Dataset"
+
+[[sources]]
+id = "plantdoc"
+models = ["disease"]
+url = "https://github.com/pratikkayal/PlantDoc-Dataset"
+license = "CC BY 4.0"
+license_quote = "Attribution 4.0 International (LICENSE.txt; GitHub reports the license as CC-BY-4.0)"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "git:https://github.com/pratikkayal/PlantDoc-Dataset"
+
+# ---------------------------------------------------------------- citrus
+
+# Setting of the photos is not described, so role "lab" (kept out of the field test set).
+[[sources]]
+id = "citrus-pakistan"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/3f83gxmv57/2"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "lab"
+fetch = "url:https://data.mendeley.com/public-files/datasets/3f83gxmv57/files/53398b67-6f0e-4a67-8384-e2b574b2ebf4/file_downloaded"
+
+[[sources]]
+id = "citrus-morocco"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/szsms728jf/4"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-api/zip/szsms728jf/download/4"
+
+# ---------------------------------------------------------------- mango
+
+[[sources]]
+id = "mango-mldbd"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/rjr2jvhdfy/2"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/rjr2jvhdfy/files/7a7487b2-9490-4335-9570-da935ec17394/file_downloaded"
+
+# Checked, not used: non-commercial license.
+[[sources]]
+id = "mangoleafbd"
+models = []
+url = "https://data.mendeley.com/datasets/hxsnvwty3r/1"
+license = "CC BY-NC 3.0"
+license_quote = "You are free to adapt, copy or redistribute the material, providing you attribute appropriately and do not use the material for commercial purposes."
+checked_on = "2026-12-08"
+ship_ok = false
+role = "field"
+fetch = "manual"
+
+# ---------------------------------------------------------------- banana
+
+[[sources]]
+id = "banana-recognition"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/79w2n6b4kf/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/79w2n6b4kf/files/1ab1d654-f4af-4e5f-86c6-8483922b473a/file_downloaded"
+
+[[sources]]
+id = "banana-lsd"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/9tb7k297ff/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-api/zip/9tb7k297ff/download/1"
+
+# ---------------------------------------------------------------- papaya
+
+# Large download (about 4.8 GB). Setting of the photos is not described, so role "lab".
+[[sources]]
+id = "papaya-orchards"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/44p8v6ywsm/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "lab"
+fetch = "url:https://data.mendeley.com/public-files/datasets/44p8v6ywsm/files/c7223c2b-47b8-4428-a172-b4a37a814967/file_downloaded"
+
+[[sources]]
+id = "papaya-real-world"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/nkfvc8w832/2"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/nkfvc8w832/files/bb950fb6-b8f4-4b35-b690-46ac5a2e1e34/file_downloaded"
+
+# ---------------------------------------------------------------- vegetables
+
+# Photos are on white backgrounds (dataset description), so role "lab".
+[[sources]]
+id = "okra-bd"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/ck7vkp23c7/2"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "lab"
+fetch = "url:https://data.mendeley.com/public-files/datasets/ck7vkp23c7/files/71a4eac0-24da-4a83-a458-8fcbb2ea95d3/file_downloaded"
+
+[[sources]]
+id = "cucumber-bd"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/y6d3z6f8z9/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/y6d3z6f8z9/files/a3560f28-f7eb-47e2-abf5-d4bc0b9a7429/file_downloaded"
+
+[[sources]]
+id = "pumpkin-bd"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/7397w9h5tb/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/7397w9h5tb/files/d199f773-b808-4eb1-933e-52e9114727e2/file_downloaded"
+
+# Large download (about 2.5 GB).
+[[sources]]
+id = "eggplant-slif"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/6yg6vktrc2/2"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/6yg6vktrc2/files/dffbcc2f-04aa-482e-9860-646db0c35f4f/file_downloaded"
+
+[[sources]]
+id = "chili-krishna"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/ymt8k9bjkn/3"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/ymt8k9bjkn/files/ca92fa24-b913-420c-b652-a40f7ba6fdda/file_downloaded"
+
+# ibean (Makerere AI Lab). The README's original Google Storage links now return 403, so the
+# zips are fetched from the lab's own Hugging Face copy (AI-Lab-Makerere/beans, card
+# "license: mit"). One source per split zip; the manifest makes its own splits.
+[[sources]]
+id = "beans-train"
+models = ["disease"]
+url = "https://github.com/AI-Lab-Makerere/ibean"
+license = "MIT"
+license_quote = "License | MIT (README); LICENSE: Permission is hereby granted, free of charge, to any person obtaining a copy"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/train.zip"
+
+[[sources]]
+id = "beans-validation"
+models = ["disease"]
+url = "https://github.com/AI-Lab-Makerere/ibean"
+license = "MIT"
+license_quote = "License | MIT (README); LICENSE: Permission is hereby granted, free of charge, to any person obtaining a copy"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/validation.zip"
+
+[[sources]]
+id = "beans-test"
+models = ["disease"]
+url = "https://github.com/AI-Lab-Makerere/ibean"
+license = "MIT"
+license_quote = "License | MIT (README); LICENSE: Permission is hereby granted, free of charge, to any person obtaining a copy"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/test.zip"
+
+# ---------------------------------------------------------------- fruit trees
+
+[[sources]]
+id = "guava-ugv"
+models = ["disease"]
+url = "https://data.mendeley.com/datasets/cc3rttngdr/3"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-08"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-api/zip/cc3rttngdr/download/3"
+
+# ---------------------------------------------------------------- negative ("unsupported")
+
+# Ornamental flowers and a weed (dandelion). The license text is LICENSE.txt inside the
+# archive; it names every photographer, and CC BY 2.0 needs that credit kept with the app.
+# download.tensorflow.org (the URL the TFDS catalog cites) fails HTTPS certificate checks,
+# so the archive is fetched from the same Google Storage bucket over HTTPS.
+[[sources]]
+id = "tf-flowers"
+models = ["disease"]
+url = "https://www.tensorflow.org/datasets/catalog/tf_flowers"
+license = "CC BY 2.0 (per-photo credits in LICENSE.txt)"
+license_quote = "All images in this archive are licensed under the Creative Commons By-Attribution License, available at: https://creativecommons.org/licenses/by/2.0/"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "negative"
+fetch = "url:https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"
+
+# ---------------------------------------------------------------- checked, not used
+
+# Academic use only.
+[[sources]]
+id = "ip102"
+models = []
+url = "https://github.com/xpwu95/IP102"
+license = "academic use only"
+license_quote = "ATTN: This dataset is free for academic usage. For other purposes, please contact Xiaoping Wu"
+checked_on = "2026-12-08"
+ship_ok = false
+role = "field"
+fetch = "manual"
+
+# No license stated on the TFDS catalog page; its homepage is a Kaggle competition page that
+# could not be read without signing in. Cassava is also not a crop in content/crops.
+[[sources]]
+id = "cassava"
+models = []
+url = "https://www.tensorflow.org/datasets/catalog/cassava"
+license = "no license stated"
+license_quote = ""
+checked_on = "2026-12-08"
+ship_ok = false
+role = "field"
+fetch = "manual"

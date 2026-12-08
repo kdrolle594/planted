@@ -60,7 +60,7 @@ def _fetch(args: argparse.Namespace) -> int:
     import subprocess
 
     from planted_ml.config import REPO_ROOT, load_config
-    from planted_ml.fetch import fetch_command
+    from planted_ml.fetch import fetch_command, unpack
     from planted_ml.sources import load_sources
 
     try:
@@ -79,6 +79,8 @@ def _fetch(args: argparse.Namespace) -> int:
                 partial.mkdir(parents=True)
                 print(f"fetching {source.id}: {' '.join(cmd)}")
                 subprocess.run(cmd, check=True)
+                if source.fetch.startswith("url:"):
+                    unpack(partial)
                 shutil.rmtree(dest, ignore_errors=True)  # only an empty leftover can be here
                 os.replace(partial, dest)
     except (ValueError, OSError, subprocess.CalledProcessError) as err:

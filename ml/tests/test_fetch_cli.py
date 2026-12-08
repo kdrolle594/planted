@@ -132,3 +132,34 @@ def test_success_promotes_partial_and_command_targets_partial(tmp_path, monkeypa
     assert main(argv) == 0
     assert str(raw / "pv.partial") in cmds[0]
     assert (raw / "pv" / "a.jpg").exists() and not (raw / "pv.partial").exists()
+
+
+def test_url_download_is_unpacked_before_promotion(tmp_path, monkeypatch):
+    import zipfile
+
+    argv, raw = _args(tmp_path, "url:https://example.com/x.zip")
+
+    def fake(cmd, **kw):
+        out = raw / "pv.partial" / "download"
+        assert cmd[cmd.index("-o") + 1] == str(out)
+        with zipfile.ZipFile(out, "w") as z:
+            z.writestr("Dataset/healthy/a.jpg", b"x")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 0
+    assert (raw / "pv" / "Dataset" / "healthy" / "a.jpg").exists()
+    assert not (raw / "pv" / "download").exists() and not (raw / "pv.partial").exists()
+
+
+def test_bad_archive_exits_1_and_leaves_no_final_folder(tmp_path, monkeypatch, capsys):
+    argv, raw = _args(tmp_path, "url:https://example.com/x.zip")
+
+    def fake(cmd, **kw):
+        (raw / "pv.partial" / "download").write_bytes(b"PK\x03\x04 truncated")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 1
+    assert "error:" in capsys.readouterr().err
+    assert not (raw / "pv").exists()
