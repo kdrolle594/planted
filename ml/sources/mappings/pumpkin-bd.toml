@@ -1,0 +1,9 @@
+# Original Images.zip (sweet pumpkin). Red pumpkin beetle damage stays a pumpkin label.
+roots = ["Original Images"]
+
+[classes]
+"Sweet Pumpkin Healthy Leaf" = "pumpkin__healthy"
+"Sweet Pumpkin Downy Mildew Disease" = "pumpkin__downy_mildew"
+"Sweet Pumpkin Leaf Curl Disease" = "pumpkin__leaf_curl"
+"Sweet Pumpkin Mosaic Disease" = "pumpkin__mosaic"
+"Sweet Pumpkin Red Beetle" = "pumpkin__red_pumpkin_beetle"

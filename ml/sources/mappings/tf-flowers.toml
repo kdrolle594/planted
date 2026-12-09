@@ -1,0 +1,9 @@
+# flower_photos.tgz: ornamental flowers and dandelion (a weed), all "not a supported crop".
+roots = ["flower_photos"]
+
+[classes]
+"daisy" = "unsupported"
+"dandelion" = "unsupported"
+"roses" = "unsupported"
+"sunflowers" = "unsupported"
+"tulips" = "unsupported"

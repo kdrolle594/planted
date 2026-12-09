@@ -1,0 +1,14 @@
+# Root.zip. "Fresh" sits beside "Disease", whose subfolders are the conditions, so both
+# levels are roots; the "Disease" folder itself is skipped (its subfolders are read from
+# the second root). Augmented Images are copies and left out. "Predisposition" is not one
+# condition, so it is skipped.
+roots = ["Root/Original Images", "Root/Original Images/Disease"]
+
+[classes]
+"Fresh" = "okra__healthy"
+"Disease" = "skip"
+"Insects_eaten_leaves" = "okra__insect_damage"
+"Leaf_curl" = "okra__leaf_curl"
+"Leaf_spot" = "okra__leaf_spot"
+"Yellow_vein_mosaic_virus" = "okra__yellow_vein_mosaic"
+"Predisposition" = "skip"

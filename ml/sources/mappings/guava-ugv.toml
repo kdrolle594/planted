@@ -1,0 +1,12 @@
+# Mendeley "Download All" zip; only the RAW folder is read (Augmented is copies).
+# Nutrient deficiency is out of scope for v1, so it is skipped.
+roots = ["UGV - Guava Leaves Disease Dataset Bangladesh/UGV-Guava Leaves Disease Dataset Bangladesh/RAW"]
+
+[classes]
+"Healthy" = "guava__healthy"
+"Canker" = "guava__canker"
+"Curling" = "guava__leaf_curl"
+"Leaf Spot" = "guava__leaf_spot"
+"Powdery Mildew" = "guava__powdery_mildew"
+"Rust" = "guava__rust"
+"Nutritional Deficiency" = "skip"

@@ -1,0 +1,11 @@
+# Chili Leaf Disease Original Dataset.zip (Capsicum chili). Nutrient deficiency is out of
+# scope for v1 (docs/plan.md non-goals), so it is skipped.
+roots = ["Chili Leaf Disease Original Dataset"]
+
+[classes]
+"Healthy Leaf" = "hot-pepper__healthy"
+"Bacterial Spot" = "hot-pepper__bacterial_spot"
+"Cercospora Leaf Spot" = "hot-pepper__cercospora_leaf_spot"
+"Curl Virus" = "hot-pepper__leaf_curl_virus"
+"White spot" = "hot-pepper__white_spot"
+"Nutrition Deficiency" = "skip"

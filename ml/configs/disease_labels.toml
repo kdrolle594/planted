@@ -1,1 +1,285 @@
-labels = []
+# Disease model class list (Task 12). Labels are crop__condition, pest__name, plus the
+# automatic "unsupported". Crop ids are content/crops ids, except "citrus": the citrus
+# datasets don't say which citrus, so the app maps it to its citrus crops.
+# Every crop has crop__healthy (crop ID sums each crop's labels). Insect or mite damage
+# photographed on one crop's leaves stays a crop label (kind "disease") so crop ID counts
+# it; pest__ is for pests shown on their own, not tied to one crop.
+# Which dataset feeds each label: ml/sources/mappings/*.toml.
+# Not in v1 (no licensed healthy photos found): plantain, summer-squash, winter-squash;
+# pole-bean shares snap-bean's species, so beans are one crop. See the Task 12 report.
+
+# banana
+[[labels]]
+id = "banana__healthy"
+kind = "healthy"
+[[labels]]
+id = "banana__bract_mosaic_virus"
+kind = "disease"
+[[labels]]
+id = "banana__cordana"
+kind = "disease"
+[[labels]]
+id = "banana__moko"
+kind = "disease"
+[[labels]]
+id = "banana__panama"
+kind = "disease"
+[[labels]]
+id = "banana__pestalotiopsis"
+kind = "disease"
+[[labels]]
+id = "banana__sigatoka"
+kind = "disease"
+
+# citrus
+[[labels]]
+id = "citrus__healthy"
+kind = "healthy"
+[[labels]]
+id = "citrus__black_spot"
+kind = "disease"
+[[labels]]
+id = "citrus__canker"
+kind = "disease"
+[[labels]]
+id = "citrus__greasy_spot"
+kind = "disease"
+[[labels]]
+id = "citrus__greening"
+kind = "disease"
+[[labels]]
+id = "citrus__melanose"
+kind = "disease"
+
+# cucumber
+[[labels]]
+id = "cucumber__healthy"
+kind = "healthy"
+[[labels]]
+id = "cucumber__anthracnose"
+kind = "disease"
+[[labels]]
+id = "cucumber__bacterial_wilt"
+kind = "disease"
+[[labels]]
+id = "cucumber__downy_mildew"
+kind = "disease"
+[[labels]]
+id = "cucumber__gummy_stem_blight"
+kind = "disease"
+
+# eggplant
+[[labels]]
+id = "eggplant__healthy"
+kind = "healthy"
+[[labels]]
+id = "eggplant__bacterial_blight"
+kind = "disease"
+[[labels]]
+id = "eggplant__bacterial_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "eggplant__bacterial_wilt"
+kind = "disease"
+[[labels]]
+id = "eggplant__cercospora_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "eggplant__little_leaf"
+kind = "disease"
+[[labels]]
+id = "eggplant__mosaic_virus"
+kind = "disease"
+[[labels]]
+id = "eggplant__powdery_mildew"
+kind = "disease"
+
+# guava
+[[labels]]
+id = "guava__healthy"
+kind = "healthy"
+[[labels]]
+id = "guava__algal_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "guava__canker"
+kind = "disease"
+[[labels]]
+id = "guava__insect_damage"
+kind = "disease"
+[[labels]]
+id = "guava__leaf_curl"
+kind = "disease"
+[[labels]]
+id = "guava__leaf_spot"
+kind = "disease"
+[[labels]]
+id = "guava__powdery_mildew"
+kind = "disease"
+[[labels]]
+id = "guava__rust"
+kind = "disease"
+
+# hot-pepper
+[[labels]]
+id = "hot-pepper__healthy"
+kind = "healthy"
+[[labels]]
+id = "hot-pepper__bacterial_spot"
+kind = "disease"
+[[labels]]
+id = "hot-pepper__cercospora_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "hot-pepper__leaf_curl_virus"
+kind = "disease"
+[[labels]]
+id = "hot-pepper__white_spot"
+kind = "disease"
+
+# mango
+[[labels]]
+id = "mango__healthy"
+kind = "healthy"
+[[labels]]
+id = "mango__anthracnose"
+kind = "disease"
+[[labels]]
+id = "mango__bacterial_canker"
+kind = "disease"
+[[labels]]
+id = "mango__die_back"
+kind = "disease"
+[[labels]]
+id = "mango__gall_midge"
+kind = "disease"
+
+# okra
+[[labels]]
+id = "okra__healthy"
+kind = "healthy"
+[[labels]]
+id = "okra__insect_damage"
+kind = "disease"
+[[labels]]
+id = "okra__leaf_curl"
+kind = "disease"
+[[labels]]
+id = "okra__leaf_spot"
+kind = "disease"
+[[labels]]
+id = "okra__yellow_vein_mosaic"
+kind = "disease"
+
+# papaya
+[[labels]]
+id = "papaya__healthy"
+kind = "healthy"
+[[labels]]
+id = "papaya__bacterial_blight"
+kind = "disease"
+[[labels]]
+id = "papaya__insect_damage"
+kind = "disease"
+[[labels]]
+id = "papaya__leaf_curl"
+kind = "disease"
+[[labels]]
+id = "papaya__mealybug"
+kind = "disease"
+[[labels]]
+id = "papaya__mites"
+kind = "disease"
+[[labels]]
+id = "papaya__mosaic"
+kind = "disease"
+[[labels]]
+id = "papaya__ring_spot"
+kind = "disease"
+
+# pumpkin
+[[labels]]
+id = "pumpkin__healthy"
+kind = "healthy"
+[[labels]]
+id = "pumpkin__downy_mildew"
+kind = "disease"
+[[labels]]
+id = "pumpkin__leaf_curl"
+kind = "disease"
+[[labels]]
+id = "pumpkin__mosaic"
+kind = "disease"
+[[labels]]
+id = "pumpkin__red_pumpkin_beetle"
+kind = "disease"
+
+# snap-bean
+[[labels]]
+id = "snap-bean__healthy"
+kind = "healthy"
+[[labels]]
+id = "snap-bean__angular_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "snap-bean__rust"
+kind = "disease"
+
+# sweet-corn
+[[labels]]
+id = "sweet-corn__healthy"
+kind = "healthy"
+[[labels]]
+id = "sweet-corn__common_rust"
+kind = "disease"
+[[labels]]
+id = "sweet-corn__gray_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "sweet-corn__northern_leaf_blight"
+kind = "disease"
+
+# sweet-pepper
+[[labels]]
+id = "sweet-pepper__healthy"
+kind = "healthy"
+[[labels]]
+id = "sweet-pepper__bacterial_spot"
+kind = "disease"
+
+# tomato
+[[labels]]
+id = "tomato__healthy"
+kind = "healthy"
+[[labels]]
+id = "tomato__bacterial_spot"
+kind = "disease"
+[[labels]]
+id = "tomato__early_blight"
+kind = "disease"
+[[labels]]
+id = "tomato__late_blight"
+kind = "disease"
+[[labels]]
+id = "tomato__leaf_mold"
+kind = "disease"
+[[labels]]
+id = "tomato__mosaic_virus"
+kind = "disease"
+[[labels]]
+id = "tomato__septoria_leaf_spot"
+kind = "disease"
+[[labels]]
+id = "tomato__spider_mites"
+kind = "disease"
+[[labels]]
+id = "tomato__target_spot"
+kind = "disease"
+[[labels]]
+id = "tomato__yellow_leaf_curl_virus"
+kind = "disease"
+
+# pest
+[[labels]]
+id = "pest__california_red_scale"
+kind = "pest"

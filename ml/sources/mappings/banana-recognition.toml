@@ -1,0 +1,13 @@
+# Original Images.zip. Black and yellow Sigatoka are merged into banana__sigatoka (the other
+# banana set doesn't split them, and yellow has only 23 photos). "Insect Pest Disease" names
+# no pest, so it is skipped.
+roots = ["Original Images"]
+
+[classes]
+"Banana Healthy Leaf" = "banana__healthy"
+"Banana Black Sigatoka Disease" = "banana__sigatoka"
+"Banana Yellow Sigatoka Disease" = "banana__sigatoka"
+"Banana Bract Mosaic Virus Disease" = "banana__bract_mosaic_virus"
+"Banana Moko Disease" = "banana__moko"
+"Banana Panama Disease" = "banana__panama"
+"Banana Insect Pest Disease" = "skip"

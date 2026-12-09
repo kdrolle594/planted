@@ -1,0 +1,10 @@
+# Original Dataset.zip. Mealybug and mite damage stay papaya labels so crop ID counts them.
+roots = ["Original Dataset"]
+
+[classes]
+"Healthy Leaf" = "papaya__healthy"
+"Leaf Curl" = "papaya__leaf_curl"
+"Mosaic" = "papaya__mosaic"
+"Ring Spot" = "papaya__ring_spot"
+"Mealybug" = "papaya__mealybug"
+"Mite Disease" = "papaya__mites"

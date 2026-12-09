@@ -1,0 +1,14 @@
+# Mendeley "Download All" zip; its top folder is the dataset title, cut short by Mendeley.
+# Classes are "-like" (judged by eye, not lab-confirmed), so they are mapped to the
+# closest condition. Red scale is an insect, so it is a pest label.
+roots = [
+  "A Field-Based Dataset of Healthy and Damaged Citru/CitrusDataset/train",
+  "A Field-Based Dataset of Healthy and Damaged Citru/CitrusDataset/val",
+  "A Field-Based Dataset of Healthy and Damaged Citru/CitrusDataset/test",
+]
+
+[classes]
+"Apparently_Healthy" = "citrus__healthy"
+"Greening-like_Symptoms" = "citrus__greening"
+"Greasy_Spot-like_Symptoms" = "citrus__greasy_spot"
+"California_Red_Scale-like_Signs" = "pest__california_red_scale"

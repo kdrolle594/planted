@@ -1,0 +1,8 @@
+# ibean validation.zip (common bean, Phaseolus vulgaris: the species of both snap and pole beans).
+# Mapped to snap-bean; pole-bean is left out because a leaf can't tell the two apart.
+roots = ["validation"]
+
+[classes]
+"healthy" = "snap-bean__healthy"
+"angular_leaf_spot" = "snap-bean__angular_leaf_spot"
+"bean_rust" = "snap-bean__rust"

@@ -1,0 +1,46 @@
+# PlantVillage (github.com/spMohanty/PlantVillage-Dataset), class folders under raw/color.
+# Crops we support are mapped to our labels. Healthy leaves of crops we don't support become
+# "unsupported" (teaches "a leaf, but not one of our crops"); their diseased leaves are skipped
+# so disease spots aren't taught as "unsupported". Squash has no healthy source, so it's skipped.
+roots = ["raw/color"]
+
+[classes]
+"Tomato___Bacterial_spot" = "tomato__bacterial_spot"
+"Tomato___Early_blight" = "tomato__early_blight"
+"Tomato___Late_blight" = "tomato__late_blight"
+"Tomato___Leaf_Mold" = "tomato__leaf_mold"
+"Tomato___Septoria_leaf_spot" = "tomato__septoria_leaf_spot"
+"Tomato___Spider_mites Two-spotted_spider_mite" = "tomato__spider_mites"
+"Tomato___Target_Spot" = "tomato__target_spot"
+"Tomato___Tomato_Yellow_Leaf_Curl_Virus" = "tomato__yellow_leaf_curl_virus"
+"Tomato___Tomato_mosaic_virus" = "tomato__mosaic_virus"
+"Tomato___healthy" = "tomato__healthy"
+"Pepper,_bell___Bacterial_spot" = "sweet-pepper__bacterial_spot"
+"Pepper,_bell___healthy" = "sweet-pepper__healthy"
+# PlantVillage's corn is field maize; its leaves and these diseases are the same on sweet corn.
+"Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot" = "sweet-corn__gray_leaf_spot"
+"Corn_(maize)___Common_rust_" = "sweet-corn__common_rust"
+"Corn_(maize)___Northern_Leaf_Blight" = "sweet-corn__northern_leaf_blight"
+"Corn_(maize)___healthy" = "sweet-corn__healthy"
+"Orange___Haunglongbing_(Citrus_greening)" = "citrus__greening"
+"Squash___Powdery_mildew" = "skip"
+"Apple___healthy" = "unsupported"
+"Blueberry___healthy" = "unsupported"
+"Cherry_(including_sour)___healthy" = "unsupported"
+"Grape___healthy" = "unsupported"
+"Peach___healthy" = "unsupported"
+"Potato___healthy" = "unsupported"
+"Raspberry___healthy" = "unsupported"
+"Soybean___healthy" = "unsupported"
+"Strawberry___healthy" = "unsupported"
+"Apple___Apple_scab" = "skip"
+"Apple___Black_rot" = "skip"
+"Apple___Cedar_apple_rust" = "skip"
+"Cherry_(including_sour)___Powdery_mildew" = "skip"
+"Grape___Black_rot" = "skip"
+"Grape___Esca_(Black_Measles)" = "skip"
+"Grape___Leaf_blight_(Isariopsis_Leaf_Spot)" = "skip"
+"Peach___Bacterial_spot" = "skip"
+"Potato___Early_blight" = "skip"
+"Potato___Late_blight" = "skip"
+"Strawberry___Leaf_scorch" = "skip"

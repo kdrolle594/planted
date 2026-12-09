@@ -1,0 +1,13 @@
+# Original Image.zip. Fruit photos (fresh fruit and the two fruit rots) are skipped: this is
+# a leaf and plant scanner.
+roots = ["Original Image"]
+
+[classes]
+"Fresh Leaf" = "cucumber__healthy"
+"Anthracnose" = "cucumber__anthracnose"
+"Bacterial Wilt" = "cucumber__bacterial_wilt"
+"Downy Mildew" = "cucumber__downy_mildew"
+"Gummy Stem Blight" = "cucumber__gummy_stem_blight"
+"Fresh Cucumber" = "skip"
+"Belly Rot" = "skip"
+"Pythium Fruit Rot" = "skip"

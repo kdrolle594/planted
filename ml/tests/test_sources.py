@@ -158,3 +158,83 @@ def test_unpack_refuses_paths_outside_dest(tmp_path):
     with pytest.raises(ValueError, match="evil"):
         unpack(dest)
     assert not (tmp_path / "evil.txt").exists()
+
+
+# ---- the real registry, mappings and disease class list ----
+
+from planted_ml.adapters import SKIP, load_mapping  # noqa: E402
+from planted_ml.config import REPO_ROOT, load_config  # noqa: E402
+from planted_ml.taxonomy import load_taxonomy  # noqa: E402
+
+REGISTRY = REPO_ROOT / "ml" / "sources" / "sources.toml"
+MAPPINGS = REPO_ROOT / "ml" / "sources" / "mappings"
+# Disease crop ids that are not a content/crops file, each with the reason.
+NON_CONTENT_CROPS = {
+    "citrus": "datasets don't say which citrus; the app maps it to orange, grapefruit, lemon, key-lime, sour-orange",
+}
+
+
+def _disease_sources():
+    return load_sources(REGISTRY, "disease")
+
+
+def _disease_taxonomy():
+    return load_taxonomy(load_config(REPO_ROOT / "ml" / "configs" / "disease.toml"))
+
+
+def _disease_mapping_values():
+    out = {}
+    for s in _disease_sources().values():
+        if s.mapping is not None:
+            for name, label in load_mapping(MAPPINGS / s.mapping)[1].items():
+                out.setdefault(label, []).append(f"{s.id}:{name}")
+    return out
+
+
+def test_every_registered_mapping_loads():
+    for model in ("disease", "fruit"):
+        for s in load_sources(REGISTRY, model).values():
+            if s.mapping is not None:
+                roots, classes = load_mapping(MAPPINGS / s.mapping)
+                assert roots and classes, s.id
+
+
+def test_every_disease_source_has_a_mapping_file():
+    for s in _disease_sources().values():
+        if s.role != "yard":
+            assert s.mapping is not None, f"{s.id} has no mapping"
+            assert (MAPPINGS / s.mapping).is_file(), f"{s.id}: {s.mapping} is missing"
+
+
+def test_disease_mappings_use_known_labels():
+    taxonomy = _disease_taxonomy()
+    unknown = {l: where for l, where in _disease_mapping_values().items() if l != SKIP and l not in taxonomy}
+    assert not unknown, unknown
+
+
+def test_every_disease_crop_has_healthy():
+    taxonomy = _disease_taxonomy()
+    fed = _disease_mapping_values()
+    crops = {i.crop for i in taxonomy.values() if i.crop}
+    assert crops
+    for crop in sorted(crops):
+        assert f"{crop}__healthy" in taxonomy, f"{crop} has no healthy class"
+        assert f"{crop}__healthy" in fed, f"no mapping feeds {crop}__healthy"
+
+
+def test_every_disease_label_is_fed_by_a_mapping():
+    fed = _disease_mapping_values()
+    assert [l for l in _disease_taxonomy() if l not in fed] == []
+
+
+def test_disease_has_a_negative_source_mapped_to_unsupported():
+    negatives = [s for s in _disease_sources().values() if s.role == "negative"]
+    assert negatives
+    for s in negatives:
+        assert set(load_mapping(MAPPINGS / s.mapping)[1].values()) <= {"unsupported", SKIP}
+
+
+def test_disease_crop_ids_are_content_crops():
+    content = {p.stem for p in (REPO_ROOT / "content" / "crops").glob("*.json")}
+    crops = {i.crop for i in _disease_taxonomy().values() if i.crop}
+    assert sorted(crops - content - set(NON_CONTENT_CROPS)) == []

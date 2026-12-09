@@ -1,0 +1,35 @@
+# PlantDoc (github.com/pratikkayal/PlantDoc-Dataset): field photos, class folders under
+# train/ and test/ (the spider mites folder is only in train). Same rules as plantvillage.toml.
+roots = ["train", "test"]
+
+[classes]
+"Tomato leaf" = "tomato__healthy"
+"Tomato Early blight leaf" = "tomato__early_blight"
+"Tomato Septoria leaf spot" = "tomato__septoria_leaf_spot"
+"Tomato leaf bacterial spot" = "tomato__bacterial_spot"
+"Tomato leaf late blight" = "tomato__late_blight"
+"Tomato leaf mosaic virus" = "tomato__mosaic_virus"
+"Tomato leaf yellow virus" = "tomato__yellow_leaf_curl_virus"
+"Tomato mold leaf" = "tomato__leaf_mold"
+"Tomato two spotted spider mites leaf" = "tomato__spider_mites"
+"Bell_pepper leaf" = "sweet-pepper__healthy"
+# PlantDoc says only "leaf spot"; on bell pepper that is mostly bacterial spot, the one
+# PlantVillage pepper disease. Revisit if the confusion matrix shows trouble.
+"Bell_pepper leaf spot" = "sweet-pepper__bacterial_spot"
+"Corn Gray leaf spot" = "sweet-corn__gray_leaf_spot"
+"Corn leaf blight" = "sweet-corn__northern_leaf_blight"
+"Corn rust leaf" = "sweet-corn__common_rust"
+"Squash Powdery mildew leaf" = "skip"
+"Apple leaf" = "unsupported"
+"Blueberry leaf" = "unsupported"
+"Cherry leaf" = "unsupported"
+"Peach leaf" = "unsupported"
+"Raspberry leaf" = "unsupported"
+"Soyabean leaf" = "unsupported"
+"Strawberry leaf" = "unsupported"
+"grape leaf" = "unsupported"
+"Apple Scab Leaf" = "skip"
+"Apple rust leaf" = "skip"
+"Potato leaf early blight" = "skip"
+"Potato leaf late blight" = "skip"
+"grape leaf black rot" = "skip"

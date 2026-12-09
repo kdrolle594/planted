@@ -1,0 +1,11 @@
+# Citrus.zip: only the Citrus/Leaves root is listed, so the fruit photos in Citrus/Fruits are
+# never read (their folder names repeat the leaf ones, so they can't be told apart by name).
+# Melanose has 13 photos, so the manifest will drop it until more arrive.
+roots = ["Citrus/Leaves"]
+
+[classes]
+"Black spot" = "citrus__black_spot"
+"canker" = "citrus__canker"
+"greening" = "citrus__greening"
+"Melanose" = "citrus__melanose"
+"healthy" = "citrus__healthy"

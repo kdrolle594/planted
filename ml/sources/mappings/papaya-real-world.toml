@@ -1,0 +1,11 @@
+# Field photos. Bacterial blight has 11 photos (dropped by the manifest minimum for now).
+# The three vague symptom classes don't name one condition, so they are skipped.
+roots = ["papaya main dataset"]
+
+[classes]
+"healthy_leaf" = "papaya__healthy"
+"Bacterial_Blight" = "papaya__bacterial_blight"
+"Carica_Insect_Hole" = "papaya__insect_damage"
+"Curled_Yellow_Spot" = "skip"
+"Yellow_Necrotic_Spots_Holes" = "skip"
+"pathogen_symptoms" = "skip"

@@ -1,0 +1,11 @@
+# Mango_V2.zip. Only "Main image File" (originals) is read; "Agumented Image File" holds
+# rotated/flipped copies of the same leaves and is left out.
+# Gall midge is insect damage on the leaf; it stays a mango label so crop ID counts it.
+roots = ["Mango_V2/Main image File"]
+
+[classes]
+"Anthracnose" = "mango__anthracnose"
+"Bacterial_Canker" = "mango__bacterial_canker"
+"Die_Back" = "mango__die_back"
+"Gall_Mid" = "mango__gall_midge"
+"healthy" = "mango__healthy"

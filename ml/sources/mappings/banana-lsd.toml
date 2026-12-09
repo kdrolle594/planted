@@ -1,0 +1,10 @@
+# Mendeley "Download All" zip; only OriginalSet is read (AugmentedSet is copies).
+roots = [
+  "Banana Leaf Spot Diseases (BananaLSD) Dataset for Classification of Banana Leaf Diseases Using Machine Learning/BananaLSD/OriginalSet",
+]
+
+[classes]
+"healthy" = "banana__healthy"
+"sigatoka" = "banana__sigatoka"
+"cordana" = "banana__cordana"
+"pestalotiopsis" = "banana__pestalotiopsis"

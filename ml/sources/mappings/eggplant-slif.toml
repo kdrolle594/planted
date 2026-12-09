@@ -1,0 +1,13 @@
+# SLIF-Brinjal.zip. Only Raw_Dataset is read; Phase_I_Dataset and Phase_II_Dataset are the
+# authors' processed/expanded versions of the same leaves.
+roots = ["SLIF-Brinjal/Raw_Dataset"]
+
+[classes]
+"Healthy" = "eggplant__healthy"
+"Bacterial_Blight" = "eggplant__bacterial_blight"
+"Bacterial_Leaf_Spot" = "eggplant__bacterial_leaf_spot"
+"Bacterial_Wilt" = "eggplant__bacterial_wilt"
+"Cercospora_Leaf_Spot" = "eggplant__cercospora_leaf_spot"
+"Little_Leaf" = "eggplant__little_leaf"
+"Mosaic_Virus" = "eggplant__mosaic_virus"
+"Powdery_Mildew" = "eggplant__powdery_mildew"

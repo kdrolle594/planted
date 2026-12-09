@@ -1,0 +1,11 @@
+# Original Dataset.zip (the folder name has double spaces, as in the zip). Fruit photos and
+# "Dry leaves" (dryness from weather or nutrients, out of scope) are skipped.
+roots = ["Guava leaves and Fruits  diseases  File"]
+
+[classes]
+"Healthly leaves" = "guava__healthy"
+"Red rust" = "guava__rust"
+"Insects eatten class" = "guava__insect_damage"
+"Algal leaves spot" = "guava__algal_leaf_spot"
+"Dry leaves" = "skip"
+"Healthly fruit" = "skip"
