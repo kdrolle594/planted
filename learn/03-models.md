@@ -106,6 +106,8 @@ If not, it ships the full-size model. It also refuses a file over `max_model_mb`
 
 **The shipping check.** Run `export` with `--ship` for a real release. It refuses unless every training source, *and* every source of the parity photos, is licensed to share (`ship_ok = true`). Without `--ship` you get a test-only model, marked `shipOk false` in the manifest. See `assert_shippable` in [`sources.py`](../ml/src/planted_ml/sources.py).
 
+**The non-commercial rule.** Some photo collections, such as MangoLeafBD, may only be used non-commercially. These are marked `noncommercial = true`. A `--ship` export that used them also needs `--noncommercial-ok`. The manifest then says `"nonCommercial": true`, and its `credits` list names every source the model learned from. Planted can use them only while it stays free, with no ads, paid tiers or in-app purchases. If that changes, retrain without them first.
+
 **Try this:** run the notebook's export cell as it is. It runs without `--ship`. The files land in `<run>/export/` on Drive. Open `model-manifest.json` there. Find `precision`, `bytes` and `shipOk`.
 
 ## Running it: the Colab notebook

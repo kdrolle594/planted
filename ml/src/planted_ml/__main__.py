@@ -44,6 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument(
         "--ship", action="store_true", help="refuse unless every training source is cleared to ship"
     )
+    x.add_argument(
+        "--noncommercial-ok", action="store_true",
+        help="allow --ship with non-commercial (NC) sources: only for a free app with no ads or sales",
+    )
     x.add_argument("--out", type=Path, default=None, help="output dir (default: <run>/export)")
     x.add_argument(
         "--sources", type=Path, default=None, help="source registry (default: ml/sources/sources.toml)"
@@ -240,6 +244,7 @@ def _run_export(args: argparse.Namespace) -> int:
     manifest = export_artifacts(
         cfg, args.run, read_manifest(args.manifest), args.version,
         out_dir=out_dir, ship=args.ship, sources_path=args.sources,
+        noncommercial_ok=args.noncommercial_ok,
     )
     size_mb = manifest["bytes"] / 1024 / 1024
     experiments = args.experiments or REPO_ROOT / "ml" / "experiments.md"

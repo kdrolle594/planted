@@ -310,3 +310,11 @@ def test_disease_crop_ids_are_content_crops():
     content = {p.stem for p in (REPO_ROOT / "content" / "crops").glob("*.json")}
     crops = {i.crop for i in _disease_taxonomy().values() if i.crop}
     assert sorted(crops - content - set(NON_CONTENT_CROPS)) == []
+
+
+def test_noncommercial_defaults_false_and_must_be_bool(tmp_path):
+    assert load_sources(write(tmp_path, entry()), "disease")["a"].noncommercial is False
+    nc = load_sources(write(tmp_path, entry() + "noncommercial = true\n"), "disease")
+    assert nc["a"].noncommercial is True
+    with pytest.raises(ValueError, match="bad-one.*noncommercial"):
+        load_sources(write(tmp_path, entry(id="bad-one") + 'noncommercial = "yes"\n'), "disease")

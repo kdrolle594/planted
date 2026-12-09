@@ -1,7 +1,8 @@
 # Source registry: every dataset a model may train on, with its license as checked on its
 # official page. ship_ok = true only when the quoted terms allow use in a public, free app.
-# Sources with models = [] were checked and are NOT used (license or crop reasons); they stay
-# here so the check is not repeated from memory.
+# noncommercial = true marks a CC BY-NC (or similar) source: export --ship then needs
+# --noncommercial-ok. Sources with models = [] were checked and are NOT used (license or crop
+# reasons); they stay here so the check is not repeated from memory.
 #
 # Mendeley Data entries: license text is the dataset page's "Licence" field (read through
 # data.mendeley.com/public-api/datasets/<id>, the data behind the page). url: fetches download
@@ -86,17 +87,26 @@ role = "field"
 fetch = "url:https://data.mendeley.com/public-files/datasets/rjr2jvhdfy/files/7a7487b2-9490-4335-9570-da935ec17394/file_downloaded"
 mapping = "mango-mldbd.toml"
 
-# Checked, not used: non-commercial license.
+# NON-COMMERCIAL TIER. DECIDED (user, 2026-12-08): use MangoLeafBD in the disease model.
+# Planted is a free app with no ads, no paid tiers or in-app purchases, and does not promote
+# a paid business, so CC BY-NC use is allowed. If that ever changes, retrain without
+# noncommercial sources first. Exporting with --ship needs --noncommercial-ok, and the model
+# manifest then says "nonCommercial": true and credits this source.
+# Role "lab": about 1,800 of the 4,000 photos are distinct leaves and the rest are zoomed or
+# rotated copies mixed into the same folders, so this set must stay out of the field test set
+# (copies of one leaf could otherwise sit in both train and test).
 [[sources]]
 id = "mangoleafbd"
-models = []
+models = ["disease"]
 url = "https://data.mendeley.com/datasets/hxsnvwty3r/1"
 license = "CC BY-NC 3.0"
 license_quote = "You are free to adapt, copy or redistribute the material, providing you attribute appropriately and do not use the material for commercial purposes."
 checked_on = "2026-12-08"
-ship_ok = false
-role = "field"
-fetch = "manual"
+ship_ok = true
+noncommercial = true
+role = "lab"
+fetch = "url:https://data.mendeley.com/public-api/zip/hxsnvwty3r/download/1"
+mapping = "mangoleafbd.toml"
 
 # ---------------------------------------------------------------- banana
 

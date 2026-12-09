@@ -1,0 +1,13 @@
+# Mendeley "Download All" zip. Only conditions that already have a mango label are used;
+# Cutting Weevil, Powdery Mildew and Sooty Mould have no mango label yet, so they are skipped.
+roots = ["MangoLeafBD Dataset"]
+
+[classes]
+"Healthy" = "mango__healthy"
+"Anthracnose" = "mango__anthracnose"
+"Bacterial Canker" = "mango__bacterial_canker"
+"Die Back" = "mango__die_back"
+"Gall Midge" = "mango__gall_midge"
+"Cutting Weevil" = "skip"
+"Powdery Mildew" = "skip"
+"Sooty Mould" = "skip"

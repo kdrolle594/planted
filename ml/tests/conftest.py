@@ -64,8 +64,11 @@ mapping = "{id}.toml"
 """
 
 
-def write_sources(path: Path, ship_ok: dict[str, bool]) -> Path:
-    """A sources.toml registering each id for the fruit model, cleared for shipping or not."""
+def write_sources(path: Path, ship_ok: dict[str, bool], noncommercial: frozenset = frozenset()) -> Path:
+    """A sources.toml registering each id for the fruit model, cleared for shipping or not.
+
+    Ids in `noncommercial` get noncommercial = true.
+    """
     parts = []
     for sid, ok in ship_ok.items():
         parts.append(_SOURCE_TOML.format(
@@ -74,7 +77,7 @@ def write_sources(path: Path, ship_ok: dict[str, bool]) -> Path:
             quote="You may share and adapt." if ok else "",
             checked="2026-12-01" if ok else "",
             ship_ok="true" if ok else "false",
-        ))
+        ) + ("noncommercial = true\n" if sid in noncommercial else ""))
     path = Path(path)
     path.write_text("\n".join(parts), encoding="utf-8")
     return path

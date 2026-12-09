@@ -20,6 +20,7 @@ class Source:
     role: Role
     fetch: str
     mapping: str | None
+    noncommercial: bool = False  # license forbids commercial use; ships only with --noncommercial-ok
 
 
 class UnshippableDataError(Exception):
@@ -42,11 +43,14 @@ def _parse(entry: dict, path: Path) -> Source:
     entry.setdefault("license_quote", "")
     entry.setdefault("checked_on", "")
     entry.setdefault("mapping", None)
+    entry.setdefault("noncommercial", False)
     for key in ("id", "url", "license", "license_quote", "checked_on", "role", "fetch"):
         if not isinstance(entry[key], str):
             raise ValueError(f"source {sid} in {path}: {key} must be a string")
     if entry["mapping"] is not None and not isinstance(entry["mapping"], str):
         raise ValueError(f"source {sid} in {path}: mapping must be a string")
+    if not isinstance(entry["noncommercial"], bool):
+        raise ValueError(f"source {sid} in {path}: noncommercial must be true or false (a bare boolean)")
     if not isinstance(entry["ship_ok"], bool):
         raise ValueError(f"source {sid} in {path}: ship_ok must be true or false (a bare boolean)")
     if not isinstance(entry["models"], list) or not all(isinstance(m, str) for m in entry["models"]):

@@ -17,6 +17,7 @@ VERSION = "2026-12-20.1"
 MANIFEST_KEYS = {
     "model", "version", "file", "sha256", "bytes", "precision", "backbone", "input", "output",
     "labels", "unsupportedLabel", "notSureBelow", "metrics", "cropAnswer", "sources", "shipOk",
+    "nonCommercial", "credits",
 }
 
 
@@ -414,3 +415,49 @@ def test_ship_refused_when_no_cleared_val_rows(trained_run, tmp_path, make_sourc
     with pytest.raises(UnshippableDataError, match="parity"):
         export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=out, ship=True, sources_path=sources)
     assert not out.exists()
+
+
+# --- non-commercial sources ---------------------------------------------------------------
+
+
+def test_ship_refuses_noncommercial_source_without_flag(trained_run, tmp_path, make_sources):
+    sources = make_sources(tmp_path / "nc.toml", {"lab-a": True, "lab-b": True}, noncommercial={"lab-b"})
+    out = tmp_path / "out"
+    with pytest.raises(UnshippableDataError, match="lab-b.*non-commercial|non-commercial.*lab-b"):
+        _export(trained_run, ship=True, out_dir=out, sources_path=sources)
+    assert not out.exists()
+
+
+def test_ship_noncommercial_with_flag_is_marked_and_credited(trained_run, tmp_path, make_sources):
+    sources = make_sources(tmp_path / "nc.toml", {"lab-a": True, "lab-b": True}, noncommercial={"lab-b"})
+    manifest = _export(trained_run, ship=True, out_dir=tmp_path / "out", sources_path=sources,
+                       noncommercial_ok=True)
+    assert manifest["shipOk"] is True and manifest["nonCommercial"] is True
+    assert manifest["credits"] == [
+        {"id": "lab-a", "license": "CC-BY-4.0", "url": "https://example.org/lab-a"},
+        {"id": "lab-b", "license": "CC-BY-4.0", "url": "https://example.org/lab-b"},
+    ]
+    written = json.loads((tmp_path / "out" / "model-manifest.json").read_text(encoding="utf-8"))
+    assert written["nonCommercial"] is True and written["credits"] == manifest["credits"]
+
+
+def test_ship_without_noncommercial_sources_says_false_and_credits(trained_run, tmp_path):
+    manifest = _export(trained_run, ship=True, out_dir=tmp_path / "out")
+    assert manifest["nonCommercial"] is False
+    assert [c["id"] for c in manifest["credits"]] == ["lab-a", "lab-b"]
+    assert all(c["license"] and c["url"] for c in manifest["credits"])
+
+
+def test_cli_noncommercial_flag(trained_run, tmp_path, capsys, make_sources):
+    from planted_ml.__main__ import main
+
+    tr = trained_run
+    nc = make_sources(tmp_path / "nc.toml", {"lab-a": True, "lab-b": True}, noncommercial={"lab-b"})
+    base = ["export", "--config", str(tr.config), "--manifest", str(tr.manifest),
+            "--run", str(tr.run_dir), "--version", VERSION, "--ship", "--sources", str(nc),
+            "--experiments", str(tr.experiments)]
+    assert main(base) == 1
+    assert "--noncommercial-ok" in capsys.readouterr().err
+    assert main(base + ["--noncommercial-ok"]) == 0
+    manifest = json.loads((tr.run_dir / "export" / "model-manifest.json").read_text(encoding="utf-8"))
+    assert manifest["nonCommercial"] is True

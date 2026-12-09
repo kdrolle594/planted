@@ -223,8 +223,12 @@ def export_artifacts(
     out_dir: Path | None = None,
     ship: bool = False,
     sources_path: Path | None = None,
+    noncommercial_ok: bool = False,
 ) -> dict:
     """Write model.onnx, labels.json, model-manifest.json and parity/ into out_dir; return the manifest.
+
+    With ship=True, a run trained on a noncommercial source is refused unless noncommercial_ok;
+    the manifest then says "nonCommercial": true. "credits" lists every training source.
 
     Everything is built in a temporary folder first, so a refusal (unshippable data, model too
     big, bad version) leaves out_dir untouched.
@@ -254,6 +258,12 @@ def export_artifacts(
         sources = list(sources)
         registry = load_sources(Path(sources_path or REPO_ROOT / "ml/sources/sources.toml"), cfg.name)
         assert_shippable(sources, registry)
+        nc = sorted(s for s in sources if registry[s].noncommercial)
+        if nc and not noncommercial_ok:
+            raise UnshippableDataError(
+                f"source(s) {', '.join(nc)} are licensed for non-commercial use only; pass "
+                "--noncommercial-ok to ship a free, non-commercial app built on them"
+            )
         # Parity photos ship in the app too: only from sources cleared for shipping (R8).
         parity_pool = [r for r in all_val if r.source in registry and registry[r.source].ship_ok]
         if not parity_pool:
@@ -265,6 +275,14 @@ def export_artifacts(
     else:
         sources = list(meta.get("sources", []))
         parity_pool = all_val
+        registry_path = Path(sources_path or REPO_ROOT / "ml/sources/sources.toml")
+        registry = load_sources(registry_path, cfg.name) if registry_path.exists() else {}
+    credits = [
+        {"id": s, "license": registry[s].license, "url": registry[s].url}
+        if s in registry else {"id": s, "license": None, "url": None}
+        for s in sources
+    ]
+    non_commercial = any(s in registry and registry[s].noncommercial for s in sources)
 
     calibration = _read_json(run_dir / "calibration.json", "temperature and cutoff")
     metrics = _read_json(run_dir / "metrics.json", "test metrics")
@@ -337,6 +355,8 @@ def export_artifacts(
             "cropAnswer": CROP_ANSWER,
             "sources": sources,
             "shipOk": bool(ship),
+            "nonCommercial": non_commercial,
+            "credits": credits,
         }
         (files / "model-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
