@@ -28,7 +28,7 @@ class UnshippableDataError(Exception):
     pass
 
 
-_NC_TOKEN = re.compile(r"(?<![A-Za-z])NC(?![A-Za-z])")
+_NC_TOKEN = re.compile(r"(?<![A-Za-z])NC(?![A-Za-z])", re.IGNORECASE)
 _NC_WORDS = re.compile(r"non-?commercial", re.IGNORECASE)
 
 
