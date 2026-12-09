@@ -93,8 +93,11 @@ mapping = "mango-mldbd.toml"
 # noncommercial sources first. Exporting with --ship needs --noncommercial-ok, and the model
 # manifest then says "nonCommercial": true and credits this source.
 # Role "lab": about 1,800 of the 4,000 photos are distinct leaves and the rest are zoomed or
-# rotated copies mixed into the same folders, so this set must stay out of the field test set
-# (copies of one leaf could otherwise sit in both train and test).
+# rotated copies mixed into the same folders. "lab" keeps the copies out of the test set, but
+# NOT out of val: a copy can sit in val while its original is in train, which flatters val
+# accuracy and the calibration cutoff a little. The file names (camera timestamps, sometimes
+# with " (Custom)" repeated) don't reliably link a copy to its original, so photos can't be
+# grouped by leaf; that limit stays until the authors publish which photos are copies.
 [[sources]]
 id = "mangoleafbd"
 models = ["disease"]

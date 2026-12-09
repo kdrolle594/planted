@@ -258,12 +258,6 @@ def export_artifacts(
         sources = list(sources)
         registry = load_sources(Path(sources_path or REPO_ROOT / "ml/sources/sources.toml"), cfg.name)
         assert_shippable(sources, registry)
-        nc = sorted(s for s in sources if registry[s].noncommercial)
-        if nc and not noncommercial_ok:
-            raise UnshippableDataError(
-                f"source(s) {', '.join(nc)} are licensed for non-commercial use only; pass "
-                "--noncommercial-ok to ship a free, non-commercial app built on them"
-            )
         # Parity photos ship in the app too: only from sources cleared for shipping (R8).
         parity_pool = [r for r in all_val if r.source in registry and registry[r.source].ship_ok]
         if not parity_pool:
@@ -276,13 +270,27 @@ def export_artifacts(
         sources = list(meta.get("sources", []))
         parity_pool = all_val
         registry_path = Path(sources_path or REPO_ROOT / "ml/sources/sources.toml")
-        registry = load_sources(registry_path, cfg.name) if registry_path.exists() else {}
+        registry = load_sources(registry_path, cfg.name) if registry_path.exists() else None
+    parity_rows = _parity_rows(parity_pool)
+    # Parity photos ship with the model, so their sources count for licensing and credits too.
+    used = sources + sorted({r.source for r in parity_rows} - set(sources))
+    known = registry or {}
+    if ship:
+        nc = sorted(sid for sid in used if known[sid].noncommercial)
+        if nc and not noncommercial_ok:
+            raise UnshippableDataError(
+                f"source(s) {', '.join(nc)} are licensed for non-commercial use only; pass "
+                "--noncommercial-ok to ship a free, non-commercial app built on them"
+            )
     credits = [
-        {"id": s, "license": registry[s].license, "url": registry[s].url}
-        if s in registry else {"id": s, "license": None, "url": None}
-        for s in sources
+        {"id": sid, "license": known[sid].license, "url": known[sid].url}
+        if sid in known else {"id": sid, "license": None, "url": None}
+        for sid in used
     ]
-    non_commercial = any(s in registry and registry[s].noncommercial for s in sources)
+    # None = unknown (no registry to check against, test-only export)
+    non_commercial = None if registry is None else any(
+        sid in known and known[sid].noncommercial for sid in used
+    )
 
     calibration = _read_json(run_dir / "calibration.json", "temperature and cutoff")
     metrics = _read_json(run_dir / "metrics.json", "test metrics")
@@ -328,7 +336,7 @@ def export_artifacts(
                 "part": getattr(info, "part", None),
             })
         (files / "labels.json").write_text(json.dumps(label_entries, indent=2), encoding="utf-8")
-        _parity(files / "model.onnx", _parity_rows(parity_pool), cfg, files / "parity")
+        _parity(files / "model.onnx", parity_rows, cfg, files / "parity")
 
         s = cfg.input_size
         manifest = {

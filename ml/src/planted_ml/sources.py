@@ -1,4 +1,5 @@
 import dataclasses
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +26,14 @@ class Source:
 
 class UnshippableDataError(Exception):
     pass
+
+
+_NC_TOKEN = re.compile(r"(?<![A-Za-z])NC(?![A-Za-z])")
+_NC_WORDS = re.compile(r"non-?commercial", re.IGNORECASE)
+
+
+def _looks_noncommercial(license: str) -> bool:
+    return bool(_NC_TOKEN.search(license) or _NC_WORDS.search(license))
 
 
 _REQUIRED = ("id", "models", "url", "license", "ship_ok", "role", "fetch")
@@ -56,6 +65,11 @@ def _parse(entry: dict, path: Path) -> Source:
     if not isinstance(entry["models"], list) or not all(isinstance(m, str) for m in entry["models"]):
         raise ValueError(f"source {sid} in {path}: models must be a list of strings")
     entry["models"] = tuple(entry["models"])
+    if entry["ship_ok"] and _looks_noncommercial(entry["license"]) and not entry["noncommercial"]:
+        raise ValueError(
+            f"source {sid} in {path}: license {entry['license']!r} looks non-commercial; "
+            "ship_ok = true needs noncommercial = true"
+        )
     if entry["role"] not in _ROLES:
         raise ValueError(f"source {sid} in {path}: unknown role {entry['role']!r}")
     if entry["ship_ok"] and not (entry["license_quote"].strip() and entry["checked_on"].strip()):

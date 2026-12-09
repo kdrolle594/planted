@@ -461,3 +461,23 @@ def test_cli_noncommercial_flag(trained_run, tmp_path, capsys, make_sources):
     assert main(base + ["--noncommercial-ok"]) == 0
     manifest = json.loads((tr.run_dir / "export" / "model-manifest.json").read_text(encoding="utf-8"))
     assert manifest["nonCommercial"] is True
+
+
+def test_ship_nc_check_covers_parity_only_sources(trained_run, tmp_path, make_sources):
+    tr = trained_run
+    sources = make_sources(tmp_path / "s.toml", {"lab-a": True, "lab-b": True, "lab-c": True},
+                           noncommercial={"lab-c"})
+    rows = _odd_size_rows(tmp_path) + tr.rows  # lab-c is only in val, and comes first
+    with pytest.raises(UnshippableDataError, match="lab-c"):
+        export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=tmp_path / "a", ship=True,
+                         sources_path=sources)
+    manifest = export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=tmp_path / "b", ship=True,
+                                sources_path=sources, noncommercial_ok=True)
+    assert manifest["nonCommercial"] is True
+    assert "lab-c" in [c["id"] for c in manifest["credits"]]
+
+
+def test_non_ship_without_registry_says_noncommercial_unknown(trained_run, tmp_path):
+    manifest = _export(trained_run, out_dir=tmp_path / "out", sources_path=tmp_path / "missing.toml")
+    assert manifest["nonCommercial"] is None
+    assert all(c["license"] is None for c in manifest["credits"])

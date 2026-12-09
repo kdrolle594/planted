@@ -318,3 +318,14 @@ def test_noncommercial_defaults_false_and_must_be_bool(tmp_path):
     assert nc["a"].noncommercial is True
     with pytest.raises(ValueError, match="bad-one.*noncommercial"):
         load_sources(write(tmp_path, entry(id="bad-one") + 'noncommercial = "yes"\n'), "disease")
+
+
+@pytest.mark.parametrize("lic", ["CC BY-NC 3.0", "CC-BY-NC-SA-4.0", "Non-commercial use only", "noncommercial"])
+def test_ship_ok_nc_license_needs_noncommercial_flag(tmp_path, lic):
+    with pytest.raises(ValueError, match="bad-one.*noncommercial"):
+        load_sources(write(tmp_path, entry(id="bad-one", license=lic)), "disease")
+    ok = load_sources(write(tmp_path, entry(license=lic) + "noncommercial = true\n"), "disease")
+    assert ok["a"].noncommercial is True
+    # not cleared to ship: no flag needed; "NC" inside a word is not the token
+    assert load_sources(write(tmp_path, entry(license=lic, ship="false")), "disease")["a"].ship_ok is False
+    assert load_sources(write(tmp_path, entry(license="SYNC license")), "disease")["a"].ship_ok is True
