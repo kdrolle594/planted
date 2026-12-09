@@ -163,18 +163,25 @@ def _tar_with(path, info, data=b""):
         t.addfile(info, io.BytesIO(data) if data else None)
 
 
-def test_unpack_refuses_tar_absolute_path(tmp_path):
+def test_unpack_never_writes_a_tar_absolute_path_outside_dest(tmp_path):
     import tarfile
 
     from planted_ml.fetch import unpack
 
     dest = tmp_path / "dest"
     dest.mkdir()
-    target = (tmp_path / "abs.txt").as_posix()
-    _tar_with(dest / "download", tarfile.TarInfo(target), b"x")
-    with pytest.raises(ValueError):
+    target = tmp_path / "abs.txt"  # absolute on this OS
+    _tar_with(dest / "download", tarfile.TarInfo(target.as_posix()), b"x")
+    # The "data" filter refuses the member on some systems and strips the leading "/" on
+    # others (Linux); both are safe as long as nothing lands at the absolute target.
+    try:
         unpack(dest)
-    assert not (tmp_path / "abs.txt").exists()
+    except ValueError:
+        pass
+    else:
+        inside = [p for p in dest.rglob("abs.txt") if p.is_file()]
+        assert inside and all(p.resolve().is_relative_to(dest.resolve()) for p in inside)
+    assert not target.exists()
 
 
 def test_unpack_refuses_tar_escaping_symlink(tmp_path):
