@@ -1,0 +1,12 @@
+# Guava Fruit Dataset for Classification (Mendeley w3fg8jjmzr). Picked guavas of three
+# Pakistani varieties on a plain white background (lab). Each variety has Green, Mature Green
+# and Ripe folders.
+# Green = full size, still green and hard -> full_size_green.
+# Mature Green = light green turning yellow, the picking stage -> turning.
+# Ripe = fully yellow, soft, ripened after picking: not one of our on-tree stages, skipped.
+roots = ["Guava Dataset/Local Sindhi", "Guava Dataset/Riyali", "Guava Dataset/Thadhrami"]
+
+[classes]
+"Green" = "guava__full_size_green"
+"Mature Green" = "guava__turning"
+"Ripe" = "skip"

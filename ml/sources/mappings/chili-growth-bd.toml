@@ -1,0 +1,13 @@
+# Chili Plant Leaf Disease and Growth Stage Dataset (Mendeley w9mr3vf56s, the "Chili Growth
+# Stage Original Dataset.zip" file; the augmented zip is not fetched). Chilies on the plant,
+# Jamalpur, Bangladesh. Mapped to hot-pepper.
+# Green Chili = full-size glossy green -> full_green; Red Chili = fully red -> colored.
+# Flower, Rotten Chili and Dry Chili (dried, on paper) are not fruit stages of ours.
+roots = ["Chili Growth Stage Original Dataset"]
+
+[classes]
+"Green Chili" = "hot-pepper__full_green"
+"Red Chili" = "hot-pepper__colored"
+"Flower" = "skip"
+"Rotten Chili" = "skip"
+"Dry chili" = "skip"

@@ -1,0 +1,8 @@
+# Same zip as beans-validation.toml (ibean validation.zip), labelled for the fruit model:
+# bean leaves in the field, healthy or diseased, are all "not a supported fruit".
+roots = ["validation"]
+
+[classes]
+"healthy" = "not_a_supported_fruit"
+"angular_leaf_spot" = "not_a_supported_fruit"
+"bean_rust" = "not_a_supported_fruit"

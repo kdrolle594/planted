@@ -313,6 +313,107 @@ role = "negative"
 fetch = "url:https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"
 mapping = "tf-flowers.toml"
 
+# ================================================================ fruit model
+# Fruit sources map photos onto OUR stage ids (content/crops/<id>.json fruitStages). A
+# dataset class that doesn't line up with exactly one of our stages maps to "skip".
+# Fruit test roles are yard + negative, so lab and field sources only feed train and val.
+
+# The user's own Fruit tracker exports (unzipped under raw/fruit-tracker/<export>/).
+[[sources]]
+id = "fruit-tracker"
+models = ["fruit"]
+url = "https://github.com/kdrolle594/planted"
+license = "user's own photos"
+license_quote = "Photos taken and exported by the Planted user for this model."
+checked_on = "2026-12-09"
+ship_ok = true
+role = "yard"
+fetch = "manual"
+
+# Tomatoes on the plant (Bangladesh). Only the maturity zip (about 2.4 GB) is fetched, not
+# the quality-grading zip.
+[[sources]]
+id = "tomato-maturity-bd"
+models = ["fruit"]
+url = "https://data.mendeley.com/datasets/s42kpg8h37/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-09"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/s42kpg8h37/files/a7b6f080-f224-450b-9ec6-b3082cef6ac1/file_downloaded"
+mapping = "tomato-maturity-bd.toml"
+
+# Chilies on the plant (Bangladesh). Only the original growth-stage zip (about 0.4 GB).
+[[sources]]
+id = "chili-growth-bd"
+models = ["fruit"]
+url = "https://data.mendeley.com/datasets/w9mr3vf56s/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-09"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/w9mr3vf56s/files/626627c3-5155-46fc-88fb-b8713c396747/file_downloaded"
+mapping = "chili-growth-bd.toml"
+
+# Banana bunches on the plant (Madeira), labelled by harvesting experts. About 4.8 GB.
+[[sources]]
+id = "banana-bunch-harvest"
+models = ["fruit"]
+url = "https://data.mendeley.com/datasets/kjrsb7ztr9/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-09"
+ship_ok = true
+role = "field"
+fetch = "url:https://data.mendeley.com/public-files/datasets/kjrsb7ztr9/files/73be44aa-e7b0-4117-946d-fa2b448ea83a/file_downloaded"
+mapping = "banana-bunch-harvest.toml"
+
+# Picked guavas on a white background, so role "lab". About 0.4 GB.
+[[sources]]
+id = "guava-fruit-maturity"
+models = ["fruit"]
+url = "https://data.mendeley.com/datasets/w3fg8jjmzr/1"
+license = "CC BY 4.0"
+license_quote = "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset."
+checked_on = "2026-12-09"
+ship_ok = true
+role = "lab"
+fetch = "url:https://data.mendeley.com/public-files/datasets/w3fg8jjmzr/files/243a4600-798b-4b18-80c1-f26b069b7492/file_downloaded"
+mapping = "guava-fruit-maturity.toml"
+
+# ---------------------------------------------------------------- fruit negatives
+# A mapping gives one label set per source, and the disease negatives map to "unsupported".
+# So the fruit model gets its own source ids pointing at the same downloads, with mappings
+# to "not_a_supported_fruit" (an extra ~0.3 GB download in Colab). Quotes as checked for
+# tf-flowers and beans-* on 2026-12-08.
+
+[[sources]]
+id = "tf-flowers-fruit"
+models = ["fruit"]
+url = "https://www.tensorflow.org/datasets/catalog/tf_flowers"
+license = "CC BY 2.0 (per-photo credits in LICENSE.txt)"
+license_quote = "All images in this archive are licensed under the Creative Commons By-Attribution License, available at: https://creativecommons.org/licenses/by/2.0/"
+checked_on = "2026-12-08"
+ship_ok = true
+role = "negative"
+fetch = "url:https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"
+mapping = "tf-flowers-fruit.toml"
+
+# Bean leaves in the field (ibean validation split): leaves, not fruit.
+[[sources]]
+id = "beans-leaves-fruit"
+models = ["fruit"]
+url = "https://github.com/AI-Lab-Makerere/ibean"
+license = "MIT"
+license_quote = "License | MIT (README); LICENSE: Permission is hereby granted, free of charge, to any person obtaining a copy"
+checked_on = "2026-12-09"
+ship_ok = true
+role = "negative"
+fetch = "url:https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/validation.zip"
+mapping = "beans-leaves-fruit.toml"
+
 # ---------------------------------------------------------------- checked, not used
 
 # Academic use only.
@@ -336,6 +437,19 @@ url = "https://www.tensorflow.org/datasets/catalog/cassava"
 license = "no license stated"
 license_quote = "No license statement on the TFDS catalog page; the page lists only a citation (Mwebaze et al., iCassava 2019, arXiv 1908.02900)."
 checked_on = "2026-12-08"
+ship_ok = false
+role = "field"
+fetch = "manual"
+
+# Oranges on the tree, but non-commercial, and its folders are shooting conditions (morning
+# sun, night, ...) with detection boxes, not maturity classes. Not used.
+[[sources]]
+id = "oranges-in-the-field"
+models = []
+url = "https://data.mendeley.com/datasets/93f32zgkxz/1"
+license = "CC BY-NC 3.0"
+license_quote = "You are free to adapt, copy or redistribute the material, providing you attribute appropriately and do not use the material for commercial purposes."
+checked_on = "2026-12-09"
 ship_ok = false
 role = "field"
 fetch = "manual"

@@ -1,0 +1,10 @@
+# Same archive as tf-flowers.toml (flower_photos.tgz), labelled for the fruit model.
+# Ornamental flowers and dandelion: "not a supported fruit".
+roots = ["flower_photos"]
+
+[classes]
+"daisy" = "not_a_supported_fruit"
+"dandelion" = "not_a_supported_fruit"
+"roses" = "not_a_supported_fruit"
+"sunflowers" = "not_a_supported_fruit"
+"tulips" = "not_a_supported_fruit"

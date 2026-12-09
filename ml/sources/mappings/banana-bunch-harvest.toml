@@ -1,0 +1,9 @@
+# Banana Bunch Harvesting Dataset (Mendeley kjrsb7ztr9). Bunches on the plant, Madeira;
+# harvesting experts split them into "Cut" (ready to harvest) and "Keep" (not ready).
+# Cut = full, ready-to-cut green bunch -> banana__full. Keep mixes young and filling bunches,
+# two of our stages, so it is skipped.
+roots = ["Harvesting_Dataset"]
+
+[classes]
+"Cut" = "banana__full"
+"Keep" = "skip"

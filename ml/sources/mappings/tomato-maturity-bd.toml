@@ -1,0 +1,11 @@
+# Tomato Maturity Detection Dataset (Mendeley s42kpg8h37, the "Tomato Maturity Detection
+# Dataset.zip" file). Tomatoes photographed on the plant at Sher-e-Bangla Agricultural
+# University. Only "Original Dataset" is mapped; the sibling "Augment Dataset" holds rotated
+# and zoomed copies and is not listed in roots.
+# "Mature" is fully red (or orange-red) fruit -> red. "Immature" mixes small young fruit with
+# full-size green fruit, i.e. two of our stages, so it is skipped rather than guessed.
+roots = ["Tomato Maturity Detection Dataset/Original Dataset"]
+
+[classes]
+"Mature" = "tomato__red"
+"Immature" = "skip"

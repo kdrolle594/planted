@@ -333,3 +333,64 @@ def test_ship_ok_nc_license_needs_noncommercial_flag(tmp_path, lic):
     assert load_sources(write(tmp_path, entry(license=lic, ship="false")), "disease")["a"].ship_ok is False
     for fine in ("SYNC license", "sync license", "Acme Inc. license"):
         assert load_sources(write(tmp_path, entry(license=fine)), "disease")["a"].ship_ok is True
+
+
+# ---- the real fruit registry and mappings ----
+
+FRUIT_TRACKER = "fruit-tracker"
+
+
+def _fruit_sources():
+    return load_sources(REGISTRY, "fruit")
+
+
+def _fruit_mapping_values():
+    out = {}
+    for s in _fruit_sources().values():
+        if s.mapping is not None:
+            for name, label in load_mapping(MAPPINGS / s.mapping)[1].items():
+                out.setdefault(label, []).append(f"{s.id}:{name}")
+    return out
+
+
+def test_fruit_tracker_source_is_registered_as_briefed():
+    s = _fruit_sources()[FRUIT_TRACKER]
+    assert (s.role, s.fetch, s.mapping, s.ship_ok) == ("yard", "manual", None, True)
+    assert s.license == "user's own photos"
+    assert s.license_quote == "Photos taken and exported by the Planted user for this model."
+
+
+def test_every_fruit_source_has_a_mapping_file():
+    srcs = _fruit_sources()
+    assert set(srcs) - {FRUIT_TRACKER}, "no public fruit sources registered"
+    for s in srcs.values():
+        if s.id != FRUIT_TRACKER:
+            assert s.mapping is not None, f"{s.id} has no mapping"
+            assert (MAPPINGS / s.mapping).is_file(), f"{s.id}: {s.mapping} is missing"
+
+
+def test_fruit_mappings_use_known_labels():
+    taxonomy = load_taxonomy(load_config(REPO_ROOT / "ml" / "configs" / "fruit.toml"))
+    unknown = {l: where for l, where in _fruit_mapping_values().items() if l != SKIP and l not in taxonomy}
+    assert not unknown, unknown
+
+
+def test_fruit_has_a_negative_source_mapped_to_not_a_supported_fruit():
+    cfg = load_config(REPO_ROOT / "ml" / "configs" / "fruit.toml")
+    negatives = [s for s in _fruit_sources().values() if s.role == "negative"]
+    assert negatives
+    for s in negatives:
+        assert set(load_mapping(MAPPINGS / s.mapping)[1].values()) <= {cfg.unsupported_label, SKIP}
+    assert cfg.unsupported_label in _fruit_mapping_values()
+
+
+def test_fruit_lab_sources_never_reach_the_test_split():
+    cfg = load_config(REPO_ROOT / "ml" / "configs" / "fruit.toml")
+    assert set(cfg.test_roles) == {"yard", "negative"}
+    assert all(s.role != "yard" for s in _fruit_sources().values() if s.id != FRUIT_TRACKER)
+
+
+def test_fruit_crop_ids_are_content_crops():
+    content = {p.stem for p in (REPO_ROOT / "content" / "crops").glob("*.json")}
+    crops = {l.split("__")[0] for l in _fruit_mapping_values() if "__" in l}
+    assert crops and sorted(crops - content) == []
