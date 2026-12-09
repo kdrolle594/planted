@@ -13,11 +13,11 @@
 
 # ---------------------------------------------------------------- general (many crops)
 
-# USER CHECK: the GitHub repo has no LICENSE file. The license below is from the dataset
-# card the author (Mohanty) publishes on Hugging Face, which the GitHub README links as the
-# recommended way to get the data. CC BY-SA allows use in a public app with attribution;
-# ShareAlike may also require the model (if it counts as an adaptation) to be offered under
-# CC BY-SA. Decide before shipping with --ship.
+# DECIDED (user, 2026-12-08): keep PlantVillage with ship_ok = true. The GitHub repo has no
+# LICENSE file; the license below is from the dataset card the author (Mohanty) publishes on
+# Hugging Face, which the GitHub README links as the recommended way to get the data.
+# Because of ShareAlike, the shipped model will credit PlantVillage and be released under
+# CC BY-SA.
 [[sources]]
 id = "plantvillage"
 models = ["disease"]
@@ -30,6 +30,9 @@ role = "lab"
 fetch = "git:https://github.com/spMohanty/PlantVillage-Dataset"
 mapping = "plantvillage.toml"
 
+# DECIDED (user, 2026-12-08): ship PlantDoc, ship_ok = true. Its photos were scraped from
+# the web, so the repo's CC BY 4.0 covers the dataset and annotations, not each
+# photographer's copyright; the user accepted that risk. Credit PlantDoc in the app.
 [[sources]]
 id = "plantdoc"
 models = ["disease"]
@@ -318,7 +321,7 @@ id = "cassava"
 models = []
 url = "https://www.tensorflow.org/datasets/catalog/cassava"
 license = "no license stated"
-license_quote = ""
+license_quote = "No license statement on the TFDS catalog page; the page lists only a citation (Mwebaze et al., iCassava 2019, arXiv 1908.02900)."
 checked_on = "2026-12-08"
 ship_ok = false
 role = "field"

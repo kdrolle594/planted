@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "planted_ml"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.11.4"
 dependencies = ["timm", "pillow", "numpy", "onnx", "onnxruntime"]
 
 [project.optional-dependencies]

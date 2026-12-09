@@ -163,3 +163,17 @@ def test_bad_archive_exits_1_and_leaves_no_final_folder(tmp_path, monkeypatch, c
     assert main(argv) == 1
     assert "error:" in capsys.readouterr().err
     assert not (raw / "pv").exists()
+
+
+def test_non_archive_url_download_is_not_promoted(tmp_path, monkeypatch, capsys):
+    argv, raw = _args(tmp_path, "url:https://example.com/x.zip")
+
+    def fake(cmd, **kw):
+        assert "--fail" in cmd
+        (raw / "pv.partial" / "download").write_bytes(b"<html>login page</html>")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 1
+    assert "not a zip or tar" in capsys.readouterr().err
+    assert not (raw / "pv").exists()

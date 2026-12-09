@@ -1,5 +1,6 @@
 import tarfile
 import zipfile
+import zlib
 from pathlib import Path
 
 from planted_ml.sources import Source
@@ -17,38 +18,36 @@ def fetch_command(source: Source, raw_dir: Path, dest: Path | None = None) -> li
     if kind == "git" and arg:
         return ["git", "clone", "--depth", "1", arg, str(dest)]
     if kind == "url" and arg:
-        return ["curl", "-L", "-o", str(dest / "download"), arg]
+        return ["curl", "-L", "--fail", "-o", str(dest / "download"), arg]
     raise ValueError(f"source {source.id}: unknown fetch spec {spec!r}")
 
 
 def unpack(dest: Path) -> None:
     """Extract dest/download (a zip or tar archive saved by a url: fetch) into dest, then delete it.
 
-    A missing download or one that is not an archive is left alone. Raises ValueError for a
-    broken zip or for an archive member that would land outside dest.
+    A missing download is left alone. Raises ValueError when the download is not a zip or tar,
+    is broken, or has a member that would land outside dest.
     """
     dest = Path(dest)
     archive = dest / "download"
     if not archive.is_file():
         return
-    with open(archive, "rb") as f:
-        is_zip = f.read(4) == b"PK"
-    if is_zip:
-        try:
+    try:
+        if zipfile.is_zipfile(archive):
             with zipfile.ZipFile(archive) as z:
                 root = dest.resolve()
                 for name in z.namelist():
                     if not (root / name).resolve().is_relative_to(root):
                         raise ValueError(f"{archive}: member {name!r} would land outside {dest}")
                 z.extractall(dest)
-        except zipfile.BadZipFile as err:
-            raise ValueError(f"{archive}: not a readable zip ({err})") from err
-    elif tarfile.is_tarfile(archive):
-        try:
+        elif tarfile.is_tarfile(archive):
             with tarfile.open(archive) as t:
                 t.extractall(dest, filter="data")
-        except tarfile.TarError as err:
-            raise ValueError(f"{archive}: {err}") from err
-    else:
-        return
+        else:
+            raise ValueError(
+                f"{archive}: not a zip or tar archive (every url: source must be one); "
+                "the server may have sent an error page"
+            )
+    except (zipfile.BadZipFile, tarfile.TarError, zlib.error, EOFError) as err:
+        raise ValueError(f"{archive}: broken archive ({err})") from err
     archive.unlink()

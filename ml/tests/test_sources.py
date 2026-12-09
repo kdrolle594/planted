@@ -87,7 +87,7 @@ def test_fetch_commands(tmp_path):
         ["git", "clone", "--depth", "1", "https://github.com/o/r", str(tmp_path / "y")]
     assert fetch_command(src("z", fetch="manual"), tmp_path) is None
     assert fetch_command(src("u", fetch="url:https://e.com/f.zip"), tmp_path) == \
-        ["curl", "-L", "-o", str(tmp_path / "u" / "download"), "https://e.com/f.zip"]
+        ["curl", "-L", "--fail", "-o", str(tmp_path / "u" / "download"), "https://e.com/f.zip"]
     with pytest.raises(ValueError):
         fetch_command(src("w", fetch="ftp:foo"), tmp_path)
 
@@ -134,13 +134,78 @@ def test_unpack_extracts_tgz(tmp_path):
     assert not (tmp_path / "download").exists()
 
 
-def test_unpack_leaves_non_archives_and_missing_downloads_alone(tmp_path):
+def test_unpack_ignores_a_missing_download_and_refuses_non_archives(tmp_path):
     from planted_ml.fetch import unpack
 
     unpack(tmp_path)  # nothing downloaded: no error
-    (tmp_path / "download").write_bytes(b"just some bytes")
-    unpack(tmp_path)
-    assert (tmp_path / "download").read_bytes() == b"just some bytes"
+    (tmp_path / "download").write_bytes(b"<html>not found</html>")
+    with pytest.raises(ValueError, match="not a zip or tar"):
+        unpack(tmp_path)
+
+
+def test_unpack_refuses_zip_member_outside_dest(tmp_path):
+    from planted_ml.fetch import unpack
+
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    _zip(dest / "download", {"../evil.txt": b"x"})
+    with pytest.raises(ValueError, match="evil"):
+        unpack(dest)
+    assert not (tmp_path / "evil.txt").exists()
+
+
+def _tar_with(path, info, data=b""):
+    import io
+    import tarfile
+
+    with tarfile.open(path, "w") as t:
+        info.size = len(data)
+        t.addfile(info, io.BytesIO(data) if data else None)
+
+
+def test_unpack_refuses_tar_absolute_path(tmp_path):
+    import tarfile
+
+    from planted_ml.fetch import unpack
+
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    target = (tmp_path / "abs.txt").as_posix()
+    _tar_with(dest / "download", tarfile.TarInfo(target), b"x")
+    with pytest.raises(ValueError):
+        unpack(dest)
+    assert not (tmp_path / "abs.txt").exists()
+
+
+def test_unpack_refuses_tar_escaping_symlink(tmp_path):
+    import tarfile
+
+    from planted_ml.fetch import unpack
+
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    link = tarfile.TarInfo("escape")
+    link.type = tarfile.SYMTYPE
+    link.linkname = "../../outside"
+    _tar_with(dest / "download", link)
+    with pytest.raises(ValueError):
+        unpack(dest)
+    assert not (dest / "escape").exists()
+
+
+def test_unpack_turns_corrupt_zip_data_into_value_error(tmp_path):
+    import zipfile
+
+    from planted_ml.fetch import unpack
+
+    with zipfile.ZipFile(tmp_path / "download", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("a/b.jpg", b"y" * 5000)
+    data = bytearray((tmp_path / "download").read_bytes())
+    start = data.index(b"a/b.jpg") + len(b"a/b.jpg")
+    data[start:start + 20] = bytes([0xFF]) * 20  # corrupt the compressed bytes
+    (tmp_path / "download").write_bytes(bytes(data))
+    with pytest.raises(ValueError):
+        unpack(tmp_path)
 
 
 def test_unpack_refuses_paths_outside_dest(tmp_path):
