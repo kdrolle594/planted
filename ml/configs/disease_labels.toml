@@ -153,6 +153,12 @@ kind = "disease"
 [[labels]]
 id = "mango__gall_midge"
 kind = "disease"
+[[labels]]
+id = "mango__powdery_mildew"
+kind = "disease"
+[[labels]]
+id = "mango__sooty_mould"
+kind = "disease"
 
 # okra
 [[labels]]
