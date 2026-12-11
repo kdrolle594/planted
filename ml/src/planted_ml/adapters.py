@@ -8,6 +8,7 @@ from pathlib import Path
 from planted_ml.sources import Source
 
 SKIP = "skip"
+SORT = "sort"  # mixed folder: each photo gets a hand label (planted_ml.sorting)
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 _TRACKER_COLUMNS = (
     "photo_file", "fruit_id", "fruit_name", "crop_id", "stage_id",

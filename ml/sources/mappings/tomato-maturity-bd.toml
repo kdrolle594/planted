@@ -3,9 +3,11 @@
 # University. Only "Original Dataset" is mapped; the sibling "Augment Dataset" holds rotated
 # and zoomed copies and is not listed in roots.
 # "Mature" is fully red (or orange-red) fruit -> red. "Immature" mixes small young fruit with
-# full-size green fruit, i.e. two of our stages, so it is skipped rather than guessed.
+# full-size green fruit, i.e. two of our stages, so it is "sort": each photo is hand-labelled
+# tomato__young_green or tomato__mature_green (or skip) in ml/sources/sorted/tomato-maturity-bd.csv
+# (python -m planted_ml sort-sheet). Unsorted photos stay out of the manifest.
 roots = ["Tomato Maturity Detection Dataset/Original Dataset"]
 
 [classes]
 "Mature" = "tomato__red"
-"Immature" = "skip"
+"Immature" = "sort"

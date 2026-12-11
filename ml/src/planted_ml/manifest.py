@@ -1,6 +1,7 @@
 """Build the training manifest: readable images, known labels, no duplicates, leak-proof splits."""
 
 import csv
+import dataclasses
 import hashlib
 import io
 from collections import Counter, defaultdict
@@ -10,7 +11,7 @@ from typing import Literal
 
 from PIL import Image, ImageOps
 
-from planted_ml.adapters import Row, folder_rows, tracker_rows
+from planted_ml.adapters import SKIP, SORT, Row, folder_rows, tracker_rows
 from planted_ml.config import REPO_ROOT, ModelConfig
 from planted_ml.sources import Source
 from planted_ml.taxonomy import LabelInfo
@@ -96,12 +97,25 @@ def _priority(role: str) -> int:
 
 
 def build_manifest(
-    rows: list[Row], taxonomy: dict[str, LabelInfo], cfg: ModelConfig
+    rows: list[Row],
+    taxonomy: dict[str, LabelInfo],
+    cfg: ModelConfig,
+    sorted_labels: dict[str, str] | None = None,
 ) -> tuple[list[ManifestRow], BuildReport]:
+    """sorted_labels: sha1 -> hand label for rows whose mapping said "sort" (see sorting.py)."""
+    sorted_labels = sorted_labels or {}
     dropped: list[tuple[str, str]] = []
     survivors: list[tuple[Row, str]] = []
     for row in rows:
         sha, reason = _inspect(row.path)
+        if not reason and row.label == SORT:
+            hand = sorted_labels.get(sha)
+            if not hand:
+                reason = "not sorted yet"
+            elif hand == SKIP:
+                reason = "sorted as skip"
+            else:
+                row = dataclasses.replace(row, label=hand)
         if reason:
             dropped.append((row.path, reason))
         elif row.label not in taxonomy:

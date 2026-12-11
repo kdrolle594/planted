@@ -234,7 +234,7 @@ def test_unpack_refuses_paths_outside_dest(tmp_path):
 
 # ---- the real registry, mappings and disease class list ----
 
-from planted_ml.adapters import SKIP, load_mapping  # noqa: E402
+from planted_ml.adapters import SKIP, SORT, load_mapping  # noqa: E402
 from planted_ml.config import REPO_ROOT, load_config  # noqa: E402
 from planted_ml.taxonomy import load_taxonomy  # noqa: E402
 
@@ -371,8 +371,18 @@ def test_every_fruit_source_has_a_mapping_file():
 
 def test_fruit_mappings_use_known_labels():
     taxonomy = load_taxonomy(load_config(REPO_ROOT / "ml" / "configs" / "fruit.toml"))
-    unknown = {l: where for l, where in _fruit_mapping_values().items() if l != SKIP and l not in taxonomy}
+    unknown = {l: where for l, where in _fruit_mapping_values().items() if l not in (SKIP, SORT) and l not in taxonomy}
     assert not unknown, unknown
+
+
+def test_hand_sorted_labels_in_the_repo_are_known_labels():
+    from planted_ml.sorting import load_sorted
+
+    known = set()
+    for name in ("fruit", "disease"):
+        known |= set(load_taxonomy(load_config(REPO_ROOT / "ml" / "configs" / f"{name}.toml")))
+    labels = set(load_sorted(REPO_ROOT / "ml" / "sources" / "sorted").values())
+    assert sorted(labels - known - {SKIP}) == []
 
 
 def test_fruit_has_a_negative_source_mapped_to_not_a_supported_fruit():

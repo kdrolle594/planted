@@ -1,0 +1,141 @@
+import csv
+import dataclasses
+import hashlib
+
+import pytest
+
+from planted_ml.adapters import SORT, Row
+from planted_ml.manifest import build_manifest
+from planted_ml.sorting import SORT_COLUMNS, load_sorted
+from planted_ml.taxonomy import LabelInfo
+
+
+def _tax(*labels):
+    return {l: LabelInfo(l, "stage", l.split("__")[0], l.split("__")[1], False) for l in labels}
+
+
+def _sha(path):
+    return hashlib.sha1(path.read_bytes()).hexdigest()
+
+
+def _write_sorted(path, records, header=SORT_COLUMNS):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(records)
+    return path
+
+
+def test_load_sorted_reads_every_csv_and_ignores_blank_labels(tmp_path):
+    d = tmp_path / "sorted"
+    _write_sorted(d / "a.csv", [[1, "x/1.jpg", "aaa", "banana__young"], [2, "x/2.jpg", "bbb", ""]])
+    _write_sorted(d / "b.csv", [[1, "y/1.jpg", "ccc", " skip "]])
+    assert load_sorted(d) == {"aaa": "banana__young", "ccc": "skip"}
+
+
+def test_load_sorted_missing_dir_is_empty(tmp_path):
+    assert load_sorted(tmp_path / "nope") == {}
+
+
+def test_load_sorted_refuses_bad_header_and_conflicts(tmp_path):
+    bad = tmp_path / "bad"
+    _write_sorted(bad / "a.csv", [[1, "f", "aaa", "x"]], header=("n", "file", "sha1", "label"))
+    with pytest.raises(ValueError, match="a.csv"):
+        load_sorted(bad)
+    clash = tmp_path / "clash"
+    _write_sorted(clash / "a.csv", [[1, "f", "aaa", "banana__young"]])
+    _write_sorted(clash / "b.csv", [[1, "g", "aaa", "banana__filling"]])
+    with pytest.raises(ValueError, match="aaa"):
+        load_sorted(clash)
+
+
+def test_sort_rows_take_hand_labels_and_unsorted_are_dropped(tmp_path, make_image, tiny_cfg):
+    a = make_image(tmp_path / "a.jpg", color=(10, 20, 30))
+    b = make_image(tmp_path / "b.jpg", color=(40, 50, 60))
+    c = make_image(tmp_path / "c.jpg", color=(70, 80, 90))
+    d = make_image(tmp_path / "d.jpg", color=(100, 110, 120))
+    rows = [Row(str(p), SORT, "src", "field", f"g{i}") for i, p in enumerate((a, b, c, d))]
+    sorted_labels = {_sha(a): "banana__young", _sha(b): "skip", _sha(d): "banana__nope"}
+    cfg = dataclasses.replace(tiny_cfg, min_images_per_class=0)
+    out, report = build_manifest(rows, _tax("banana__young"), cfg, sorted_labels=sorted_labels)
+    assert [(r.path, r.label) for r in out] == [(str(a), "banana__young")]
+    reasons = dict(report.dropped)
+    assert reasons[str(b)] == "sorted as skip"
+    assert reasons[str(c)] == "not sorted yet"
+    assert reasons[str(d)] == "label not in taxonomy: banana__nope"
+
+
+def test_sort_rows_without_any_labels_are_all_dropped(tmp_path, make_image, tiny_cfg):
+    a = make_image(tmp_path / "a.jpg")
+    cfg = dataclasses.replace(tiny_cfg, min_images_per_class=0)
+    out, report = build_manifest([Row(str(a), SORT, "src", "field", "g")], _tax("banana__young"), cfg)
+    assert out == [] and report.dropped == [(str(a), "not sorted yet")]
+
+
+# ---- the sort-sheet command ----
+
+SOURCES = '''[[sources]]
+id = "bunches"
+models = ["fruit"]
+url = "https://example.org"
+license = "CC BY 4.0"
+license_quote = "q"
+checked_on = "2026-12-10"
+ship_ok = true
+role = "field"
+fetch = "manual"
+mapping = "bunches.toml"
+'''
+
+
+def _sort_setup(tmp_path, make_image):
+    raw = tmp_path / "raw"
+    for i in range(3):
+        make_image(raw / "bunches" / "Keep" / f"k{i}.jpg", color=(i * 40, 90, 30))
+    make_image(raw / "bunches" / "Cut" / "c.jpg")
+    maps = tmp_path / "maps"
+    maps.mkdir()
+    (maps / "bunches.toml").write_text('roots = ["."]\n[classes]\nKeep = "sort"\nCut = "banana__full"\n',
+                                       encoding="utf-8")
+    sources = tmp_path / "sources.toml"
+    sources.write_text(SOURCES, encoding="utf-8")
+    return raw, maps, sources
+
+
+def _run_sheet(tmp_path, raw, maps, sources, sorted_dir, out):
+    from planted_ml.__main__ import main
+    from planted_ml.config import REPO_ROOT
+
+    return main(["sort-sheet", "--config", str(REPO_ROOT / "ml/configs/fruit.toml"), "--raw", str(raw),
+                 "--source", "bunches", "--out", str(out), "--sources", str(sources),
+                 "--mappings", str(maps), "--sorted", str(sorted_dir)])
+
+
+def test_sort_sheet_lists_only_sort_photos_and_keeps_labels_already_typed(tmp_path, make_image):
+    raw, maps, sources = _sort_setup(tmp_path, make_image)
+    k0 = raw / "bunches" / "Keep" / "k0.jpg"
+    sorted_dir = tmp_path / "repo-sorted"
+    _write_sorted(sorted_dir / "bunches.csv", [[1, "Keep/k0.jpg", _sha(k0), "banana__young"]])
+    out = tmp_path / "sheets"
+    assert _run_sheet(tmp_path, raw, maps, sources, sorted_dir, out) == 0
+
+    with open(out / "bunches.csv", newline="", encoding="utf-8") as f:
+        recs = list(csv.reader(f))
+    assert tuple(recs[0]) == SORT_COLUMNS
+    body = recs[1:]
+    assert [r[0] for r in body] == ["1", "2", "3"]
+    assert [r[1] for r in body] == ["Keep/k0.jpg", "Keep/k1.jpg", "Keep/k2.jpg"]
+    assert body[0][3] == "banana__young" and body[1][3] == body[2][3] == ""
+    sheets = sorted(out.glob("bunches-sheet-*.jpg"))
+    assert sheets
+    # the filled-in file loads straight back
+    assert load_sorted(out)[_sha(k0)] == "banana__young"
+
+
+def test_sort_sheet_unknown_source_or_no_sort_folders_fails(tmp_path, make_image, capsys):
+    raw, maps, sources = _sort_setup(tmp_path, make_image)
+    (maps / "bunches.toml").write_text('roots = ["."]\n[classes]\nKeep = "skip"\nCut = "banana__full"\n',
+                                       encoding="utf-8")
+    assert _run_sheet(tmp_path, raw, maps, sources, tmp_path / "s", tmp_path / "o") == 1
+    assert "sort" in capsys.readouterr().err

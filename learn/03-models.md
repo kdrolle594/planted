@@ -133,6 +133,20 @@ As you use the Fruit tracker, you collect more labelled photos of your own trees
 
 **Try this:** after your next retrain, compare the old and new rows. Did top-3 go up? Did "not sure" go down?
 
+## Sorting a mixed folder by hand
+Some collections put two of our stages in one folder. For example, the tomato set's "Immature" folder holds both young green and full-size green tomatoes, and the banana set's "Keep" folder holds both young and filling bunches. Their mapping says `"sort"`. Photos in a `"sort"` folder stay out of training until you give each one a label. Code: [`sorting.py`](../ml/src/planted_ml/sorting.py).
+
+1. In the Colab notebook, after the fetch cell, add a cell and run it (swap in the source id, e.g. `tomato-maturity-bd`):
+   `!cd /content/Planted && python -m planted_ml sort-sheet --config ml/configs/fruit.toml --raw $RAW --source banana-bunch-harvest --out /content/drive/MyDrive/Planted/sorting`
+2. In `MyDrive/Planted/sorting/` you get `banana-bunch-harvest.csv` and pictures named `banana-bunch-harvest-sheet-001.jpg`, `-002.jpg` and so on. Each sheet shows 36 photos, each with a number.
+3. Open the CSV in Google Sheets. For each number, type the label in the `label` column. Use the full label, for example `banana__young` or `banana__filling` (or `tomato__young_green` / `tomato__mature_green`), any other stage of that crop if it fits better, or `skip` for a photo you don't want. You can leave rows blank and come back later. Copy-paste or fill-down saves typing.
+4. Download it as CSV. Save it in the repo as `ml/sources/sorted/<source id>.csv` (same name), then commit and push it (or ask Claude to).
+5. Next time the manifest cell runs, it uses your labels. Its report lists blank rows as "not sorted yet" and `skip` rows as "sorted as skip". A typo shows up as "label not in taxonomy".
+
+Running `sort-sheet` again keeps every label already in the repo's CSV, so you can sort a few sheets at a time. Photos are matched by their file contents (a sha1 fingerprint), not their path, so the CSV keeps working if the folder moves.
+
+**Try this:** sort one sheet (36 photos) and count how many you weren't sure about. Those are the ones the model will find hard too.
+
 ## Words you've met
 - **Label**: one possible answer. **Classifier**: photo in, scores per label out.
 - **Backbone / head / fine-tune**: the borrowed vision network, the new answer layer, and gently training both.

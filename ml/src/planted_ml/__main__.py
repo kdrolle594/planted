@@ -8,7 +8,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="planted_ml",
         description="Planted ML pipeline: fetch, manifest, train, evaluate, export.",
     )
-    sub = parser.add_subparsers(dest="command", metavar="{fetch,manifest,train,evaluate,export}")
+    sub = parser.add_subparsers(dest="command", metavar="{fetch,manifest,sort-sheet,train,evaluate,export}")
     f = sub.add_parser("fetch", help="download the config's sources into --raw (skips ones already there)")
     f.add_argument("--config", required=True, type=Path)
     f.add_argument("--raw", required=True, type=Path)
@@ -19,6 +19,23 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--config", required=True, type=Path)
     m.add_argument("--raw", required=True, type=Path)
     m.add_argument("--out", required=True, type=Path)
+    m.add_argument(
+        "--sorted", type=Path, default=None, help="hand-sorted labels dir (default: ml/sources/sorted)"
+    )
+    s = sub.add_parser(
+        "sort-sheet",
+        help="numbered contact sheets + a CSV for hand-sorting a source's \"sort\" folders",
+    )
+    s.add_argument("--config", required=True, type=Path)
+    s.add_argument("--raw", required=True, type=Path)
+    s.add_argument("--source", required=True, help="source id, e.g. banana-bunch-harvest")
+    s.add_argument("--out", required=True, type=Path, help="folder for <source>.csv and the sheets")
+    s.add_argument("--sources", type=Path, default=None, help="default: ml/sources/sources.toml")
+    s.add_argument("--mappings", type=Path, default=None, help="default: ml/sources/mappings")
+    s.add_argument(
+        "--sorted", type=Path, default=None,
+        help="labels already typed, kept in the new CSV (default: ml/sources/sorted)",
+    )
     t = sub.add_parser("train", help="fine-tune a backbone on a manifest (resumes from --run/last.pt)")
     t.add_argument("--config", required=True, type=Path)
     t.add_argument("--manifest", required=True, type=Path)
@@ -99,17 +116,53 @@ def _manifest(args: argparse.Namespace) -> int:
     from planted_ml.sources import load_sources
     from planted_ml.taxonomy import load_taxonomy
 
+    from planted_ml.sorting import load_sorted
+
     cfg = load_config(args.config)
     sources = load_sources(REPO_ROOT / "ml/sources/sources.toml", cfg.name)
     rows = collect_rows(cfg, sources, args.raw)
     if not rows:
         print(f"error: no images found for the {cfg.name} model under {args.raw}", file=sys.stderr)
         return 1
-    manifest, report = build_manifest(rows, load_taxonomy(cfg), cfg)
+    sorted_labels = load_sorted(args.sorted or REPO_ROOT / "ml/sources/sorted")
+    manifest, report = build_manifest(rows, load_taxonomy(cfg), cfg, sorted_labels=sorted_labels)
     write_manifest(manifest, args.out)
     text = report.to_markdown()
     Path(f"{args.out}.report.md").write_text(text, encoding="utf-8")
     print(text)
+    return 0
+
+
+def _sort_sheet(args: argparse.Namespace) -> int:
+    import hashlib
+
+    from planted_ml.adapters import SORT
+    from planted_ml.config import REPO_ROOT, load_config
+    from planted_ml.manifest import collect_rows
+    from planted_ml.sorting import load_sorted, write_sort_sheet
+    from planted_ml.sources import load_sources
+
+    try:
+        cfg = load_config(args.config)
+        sources = load_sources(args.sources or REPO_ROOT / "ml/sources/sources.toml", cfg.name)
+        if args.source not in sources:
+            raise ValueError(f"no source {args.source!r} for the {cfg.name} model")
+        rows = collect_rows(cfg, {args.source: sources[args.source]}, args.raw, args.mappings)
+        rows = [r for r in rows if r.label == SORT]
+        if not rows:
+            raise ValueError(f"source {args.source} has no photos in folders mapped to \"sort\"")
+        known = load_sorted(args.sorted or REPO_ROOT / "ml/sources/sorted")
+        base = (args.raw / args.source).resolve()
+        photos = []
+        for r in rows:
+            sha = hashlib.sha1(Path(r.path).read_bytes()).hexdigest()
+            photos.append((Path(r.path).resolve().relative_to(base).as_posix(), Path(r.path), sha))
+        csv_path, sheets = write_sort_sheet(photos, known, args.out, args.source)
+    except (ValueError, OSError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    done = sum(1 for _, _, sha in photos if known.get(sha))
+    print(f"{len(photos)} photos to sort ({done} already labelled); wrote {csv_path} and {len(sheets)} sheet(s)")
     return 0
 
 
@@ -267,6 +320,8 @@ def main(argv: list[str] | None = None) -> int:
         return _fetch(args)
     if args.command == "manifest":
         return _manifest(args)
+    if args.command == "sort-sheet":
+        return _sort_sheet(args)
     if args.command == "train":
         return _train(args)
     if args.command == "evaluate":
