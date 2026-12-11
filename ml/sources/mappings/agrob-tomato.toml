@@ -1,0 +1,17 @@
+# AgRobTomato (Zenodo 5596799): greenhouse tomatoes on the plant (Barroselas, Portugal),
+# Pascal VOC boxes with four ripeness classes. Each mapped box is cut out as a padded square
+# crop (adapters.voc_rows), so one photo gives one crop per tomato.
+# "breaking" (Breaking Stage) is the first blush of colour -> breaker.
+# "riped" is fully red -> red.
+# "unriped" mixes small young fruit with full-size green fruit (two of our stages), and there
+# are about 5,600 small boxes, too many to hand-sort, so it is skipped.
+# "reddish" sits between our breaker and red stages, so it is skipped.
+format = "voc"
+roots = ["Dataset-Greenhouse_Tomato_AgRob"]
+pad = 0.25
+
+[classes]
+"breaking" = "tomato__breaker"
+"riped" = "tomato__red"
+"unriped" = "skip"
+"reddish" = "skip"

@@ -11,7 +11,7 @@ from typing import Literal
 
 from PIL import Image, ImageOps
 
-from planted_ml.adapters import SKIP, SORT, Row, folder_rows, tracker_rows
+from planted_ml.adapters import SKIP, SORT, Row, folder_rows, mapping_format, tracker_rows, voc_rows
 from planted_ml.config import REPO_ROOT, ModelConfig
 from planted_ml.sources import Source
 from planted_ml.taxonomy import LabelInfo
@@ -184,7 +184,9 @@ def collect_rows(
             print(f"skipping {sid}: no raw folder at {folder}")
             continue
         if src.mapping is not None:
-            rows += folder_rows(folder, src, mappings_dir / src.mapping)
+            mapping = mappings_dir / src.mapping
+            reader = voc_rows if mapping_format(mapping) == "voc" else folder_rows
+            rows += reader(folder, src, mapping)
         else:
             rows += tracker_rows(folder, src)
     return rows

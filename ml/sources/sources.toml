@@ -344,6 +344,22 @@ role = "field"
 fetch = "url:https://data.mendeley.com/public-files/datasets/s42kpg8h37/files/a7b6f080-f224-450b-9ec6-b3082cef6ac1/file_downloaded"
 mapping = "tomato-maturity-bd.toml"
 
+# Greenhouse tomatoes on the plant (Portugal), Pascal VOC boxes: the only licensed source of
+# the breaker stage found. Boxes are small (about 46 px), so crops are padded and many end up
+# under the manifest's 64 px minimum. Consecutive frames overlap by about 60%, so the same
+# tomato can sit in train and val (role "field": never in the fruit test set). About 0.14 GB.
+[[sources]]
+id = "agrob-tomato"
+models = ["fruit"]
+url = "https://zenodo.org/records/5596799"
+license = "CC BY 4.0"
+license_quote = "Creative Commons Attribution 4.0 International (Zenodo record licence: cc-by-4.0)"
+checked_on = "2026-12-11"
+ship_ok = true
+role = "field"
+fetch = "url:https://zenodo.org/api/records/5596799/files/Dataset-Greenhouse_Tomato_AgRob.zip/content"
+mapping = "agrob-tomato.toml"
+
 # Chilies on the plant (Bangladesh). Only the original growth-stage zip (about 0.4 GB).
 [[sources]]
 id = "chili-growth-bd"

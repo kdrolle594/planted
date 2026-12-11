@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "planted_ml"
 version = "0.1.0"
 requires-python = ">=3.11.4"
-dependencies = ["timm", "pillow", "numpy", "onnx", "onnxruntime"]
+dependencies = ["timm", "pillow", "numpy", "onnx", "onnxruntime", "defusedxml"]
 
 [project.optional-dependencies]
 dev = ["pytest", "nbformat"]

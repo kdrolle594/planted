@@ -179,3 +179,21 @@ def test_collect_rows_unmapped_non_yard_raises(tmp_path, tiny_cfg):
     (tmp_path / "bad").mkdir()
     with pytest.raises(ValueError, match="bad"):
         collect_rows(tiny_cfg, {"bad": _src("bad", "lab", None)}, tmp_path)
+
+
+def test_collect_rows_reads_box_annotated_sources(tmp_path, tiny_cfg):
+    from PIL import Image
+
+    raw = tmp_path / "raw"
+    (raw / "boxes" / "set" / "JPEGImages").mkdir(parents=True)
+    (raw / "boxes" / "set" / "Annotations").mkdir(parents=True)
+    Image.new("RGB", (200, 200), (200, 40, 40)).save(raw / "boxes" / "set" / "JPEGImages" / "a.jpg")
+    (raw / "boxes" / "set" / "Annotations" / "a.xml").write_text(
+        "<annotation><filename>a.jpg</filename><object><name>ripe</name><bndbox><xmin>20</xmin>"
+        "<ymin>20</ymin><xmax>120</xmax><ymax>120</ymax></bndbox></object></annotation>", encoding="utf-8")
+    mdir = tmp_path / "maps"
+    mdir.mkdir()
+    (mdir / "boxes.toml").write_text('format = "voc"\nroots = ["set"]\n[classes]\nripe = "apple__ripe"\n',
+                                     encoding="utf-8")
+    rows = collect_rows(tiny_cfg, {"boxes": _src("boxes", "field", "boxes.toml")}, raw, mappings_dir=mdir)
+    assert [(r.label, r.group) for r in rows] == [("apple__ripe", "boxes:set/JPEGImages/a.jpg")]

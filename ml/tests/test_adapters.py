@@ -156,3 +156,135 @@ def test_tracker_missing_image_is_skipped(tmp_path, make_image):
     )
     rows = tracker_rows(tmp_path, _source("tracker", "yard"))
     assert [r.group for r in rows] == ["tracker:f2"]
+
+
+# ---- box-annotated (Pascal VOC) sources: one crop per labelled fruit ----
+
+from planted_ml.adapters import mapping_format, voc_rows  # noqa: E402
+
+
+def _voc(root, stem, size, objects):
+    """Write root/JPEGImages/<stem>.jpg (each box filled with its own colour) and its XML."""
+    from PIL import Image, ImageDraw
+
+    (root / "JPEGImages").mkdir(parents=True, exist_ok=True)
+    (root / "Annotations").mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", size, (20, 120, 20))
+    draw = ImageDraw.Draw(img)
+    parts = []
+    for i, (name, (x0, y0, x1, y1)) in enumerate(objects):
+        if x1 > x0 and y1 > y0:
+            draw.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(200, 30 + 40 * i, 30))
+        parts.append(f"<object><name>{name}</name><bndbox><xmin>{x0}</xmin><ymin>{y0}</ymin>"
+                     f"<xmax>{x1}</xmax><ymax>{y1}</ymax></bndbox></object>")
+    img.save(root / "JPEGImages" / f"{stem}.jpg", "JPEG", quality=95)
+    (root / "Annotations" / f"{stem}.xml").write_text(
+        f"<annotation><filename>{stem}.jpg</filename>{''.join(parts)}</annotation>", encoding="utf-8")
+
+
+def _voc_mapping(tmp_path, classes, extra=""):
+    body = "".join(f'"{k}" = "{v}"\n' for k, v in classes.items())
+    return _mapping(tmp_path, f'format = "voc"\nroots = ["set"]\n{extra}[classes]\n{body}')
+
+
+def test_voc_rows_crop_each_mapped_box_and_share_the_photo_group(tmp_path):
+    from PIL import Image
+
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (400, 300), [("breaking", (100, 100, 180, 180)), ("unriped", (300, 50, 340, 90)),
+                                          ("riped", (10, 200, 90, 280))])
+    m = _voc_mapping(tmp_path, {"breaking": "tomato__breaker", "riped": "tomato__red", "unriped": "skip"})
+    assert mapping_format(m) == "voc"
+    rows = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    assert sorted(r.label for r in rows) == ["tomato__breaker", "tomato__red"]
+    assert {r.group for r in rows} == {"agrob:set/JPEGImages/f1.jpg"}
+    assert all(r.source == "agrob" and r.role == "field" for r in rows)
+    breaker = next(r for r in rows if r.label == "tomato__breaker")
+    with Image.open(breaker.path) as crop:
+        assert crop.size == (120, 120)  # 80 px box + 25% padding each side, square
+        assert crop.getpixel((60, 60))[0] > 150  # centred on the fruit
+    assert Path(breaker.path).resolve().is_relative_to(raw.resolve())
+    # a second call reuses the crops it already wrote
+    again = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    assert sorted(r.path for r in again) == sorted(r.path for r in rows)
+
+
+def test_voc_crop_is_kept_inside_the_photo(tmp_path):
+    from PIL import Image
+
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "edge", (200, 150), [("riped", (0, 0, 60, 40))])
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"}, extra="pad = 0.5\n")
+    (row,) = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    with Image.open(row.path) as crop:
+        assert crop.size == (120, 120)  # side = 60 * (1 + 2 * 0.5), shifted to fit at the corner
+
+
+def test_voc_unmapped_object_names_are_listed(tmp_path):
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (200, 200), [("zebra", (10, 10, 50, 50)), ("alpha", (60, 60, 90, 90))])
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"})
+    with pytest.raises(UnmappedClassError, match="alpha.*zebra"):
+        voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+
+
+def test_mapping_format_checks(tmp_path):
+    plain = _mapping(tmp_path, 'roots = ["a"]\n[classes]\n"X" = "y"\n')
+    assert mapping_format(plain) == "folders"
+    bad = _mapping(tmp_path, 'format = "coco"\nroots = ["a"]\n[classes]\n')
+    with pytest.raises(ValueError, match="coco"):
+        load_mapping(bad)
+    pad_on_folders = _mapping(tmp_path, 'pad = 0.2\nroots = ["a"]\n[classes]\n')
+    with pytest.raises(ValueError, match="pad"):
+        load_mapping(pad_on_folders)
+
+
+def test_voc_xml_with_a_doctype_or_entity_is_refused(tmp_path):
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (200, 200), [("riped", (10, 10, 90, 90))])
+    xml = raw / "set" / "Annotations" / "f1.xml"
+    xml.write_text('<?xml version="1.0"?><!DOCTYPE a [<!ENTITY e "riped">]>'
+                   "<annotation><filename>f1.jpg</filename><object><name>&e;</name><bndbox>"
+                   "<xmin>10</xmin><ymin>10</ymin><xmax>90</xmax><ymax>90</ymax></bndbox></object>"
+                   "</annotation>", encoding="utf-8")
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"})
+    with pytest.raises(ValueError, match="f1.xml"):
+        voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+
+
+@pytest.mark.parametrize("filename", ["../x.jpg", "sub/../../x.jpg", "/etc/x.jpg", "C:/x.jpg"])
+def test_voc_filename_outside_jpegimages_is_refused(tmp_path, filename):
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (200, 200), [("riped", (10, 10, 90, 90))])
+    xml = raw / "set" / "Annotations" / "f1.xml"
+    xml.write_text(xml.read_text(encoding="utf-8").replace("<filename>f1.jpg</filename>",
+                                                          f"<filename>{filename}</filename>"), encoding="utf-8")
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"})
+    with pytest.raises(ValueError, match="filename"):
+        voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+
+
+def test_voc_boxes_are_clamped_to_the_photo_and_empty_boxes_skipped(tmp_path):
+    from PIL import Image
+
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (200, 150), [("riped", (150, 100, 260, 210)),  # runs off the photo
+                                          ("riped", (50, 50, 50, 80)),       # zero width
+                                          ("riped", (90, 90, 60, 120)),      # negative width
+                                          ("riped", (-80, -80, -10, -10))])  # wholly outside
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"}, extra="pad = 0\n")
+    rows = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    assert len(rows) == 1
+    with Image.open(rows[0].path) as crop:
+        assert crop.size == (50, 50)  # clamped box is 50 x 50 (150..200, 100..150)
+
+
+def test_voc_non_numeric_box_is_refused(tmp_path):
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (200, 200), [("riped", (10, 10, 90, 90))])
+    xml = raw / "set" / "Annotations" / "f1.xml"
+    xml.write_text(xml.read_text(encoding="utf-8").replace("<xmin>10</xmin>", "<xmin>ten</xmin>"),
+                   encoding="utf-8")
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"})
+    with pytest.raises(ValueError, match="f1.xml"):
+        voc_rows(raw, _source("agrob", mapping="m.toml"), m)
