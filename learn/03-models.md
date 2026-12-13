@@ -56,6 +56,8 @@ Like an exam: practice questions, a mock exam, and the real exam. If the model s
 
 **Why test is field and yard photos only.** Lab photos are easy: clean background, one leaf. A model can score 99% on lab photos and still fail on your tomato plant in the sun. So the test pile only holds photos like the ones you'll take: `field` and `negative` for disease, `yard` and `negative` for fruit (`test_roles` in the config). Lab photos go to train and val only. The grade then means "how well will it do in a Bahamas yard?"
 
+**Look before you train.** The notebook's Step 6b runs `sample-sheet`. It picks 12 random photos from the manifest for each source and label, and draws them as one picture each in `runs/<model>/samples/` on Drive. The title says the source, its role and the label. It's a quick way to catch a wrong role (a "field" source that is really lab photos) or a wrong label, before the model learns it. Code: `write_sample_sheets` in [`sorting.py`](../ml/src/planted_ml/sorting.py).
+
 **Try this:** build a manifest, open the `.report.md` next to it, and count the dropped duplicates.
 
 ## "87% sure": calibration
@@ -115,7 +117,7 @@ A real disease release needs both flags, `--ship --noncommercial-ok`, because Ma
 **Try this:** run the notebook's export cell as it is. It runs without `--ship`. The files land in `<run>/export/` on Drive. Open `model-manifest.json` there. Find `precision`, `bytes` and `shipOk`.
 
 ## Running it: the Colab notebook
-Training needs a GPU, which most laptops lack. So we use the free one on Google Colab: [`ml/notebooks/train.ipynb`](../ml/notebooks/train.ipynb). It's a short checklist of cells. Each cell runs one command of `python -m planted_ml` (the entry point is [`__main__.py`](../ml/src/planted_ml/__main__.py)): `fetch`, `manifest`, `train`, `evaluate`, `export`.
+Training needs a GPU, which most laptops lack. So we use the free one on Google Colab: [`ml/notebooks/train.ipynb`](../ml/notebooks/train.ipynb). It's a short checklist of cells. Each cell runs one command of `python -m planted_ml` (the entry point is [`__main__.py`](../ml/src/planted_ml/__main__.py)): `fetch`, `manifest`, `sample-sheet`, `train`, `evaluate`, `export`.
 
 Where things live:
 

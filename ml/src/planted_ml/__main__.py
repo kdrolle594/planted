@@ -8,7 +8,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="planted_ml",
         description="Planted ML pipeline: fetch, manifest, train, evaluate, export.",
     )
-    sub = parser.add_subparsers(dest="command", metavar="{fetch,manifest,sort-sheet,train,evaluate,export}")
+    sub = parser.add_subparsers(
+        dest="command", metavar="{fetch,manifest,sort-sheet,sample-sheet,train,evaluate,export}"
+    )
     f = sub.add_parser("fetch", help="download the config's sources into --raw (skips ones already there)")
     f.add_argument("--config", required=True, type=Path)
     f.add_argument("--raw", required=True, type=Path)
@@ -36,6 +38,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--sorted", type=Path, default=None,
         help="labels already typed, kept in the new CSV (default: ml/sources/sorted)",
     )
+    p = sub.add_parser(
+        "sample-sheet",
+        help="contact sheets of random manifest photos per source and label, to check by eye",
+    )
+    p.add_argument("--config", required=True, type=Path)
+    p.add_argument("--manifest", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path, help="folder for the sheets")
+    p.add_argument("--per", type=int, default=12, help="photos per source and label (default 12)")
+    p.add_argument("--seed", type=int, default=0, help="change it to see different photos")
     t = sub.add_parser("train", help="fine-tune a backbone on a manifest (resumes from --run/last.pt)")
     t.add_argument("--config", required=True, type=Path)
     t.add_argument("--manifest", required=True, type=Path)
@@ -179,6 +190,25 @@ def _sort_sheet(args: argparse.Namespace) -> int:
         return 1
     done = sum(1 for _, _, sha in photos if known.get(sha))
     print(f"{len(photos)} photos to sort ({done} already labelled); wrote {csv_path} and {len(sheets)} sheet(s)")
+    return 0
+
+
+def _sample_sheet(args: argparse.Namespace) -> int:
+    from planted_ml.config import load_config
+    from planted_ml.manifest import read_manifest
+    from planted_ml.sorting import write_sample_sheets
+
+    try:
+        cfg = load_config(args.config)
+        rows = read_manifest(args.manifest)
+        if not rows:
+            raise ValueError(f"manifest {args.manifest} has no rows")
+        sheets = write_sample_sheets(rows, args.out, per=args.per, seed=args.seed)
+    except (ValueError, OSError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+    groups = len({(r.source, r.label) for r in rows})
+    print(f"{cfg.name}: wrote {len(sheets)} sheet(s) for {groups} source/label pair(s) into {args.out}")
     return 0
 
 
@@ -338,6 +368,8 @@ def main(argv: list[str] | None = None) -> int:
         return _manifest(args)
     if args.command == "sort-sheet":
         return _sort_sheet(args)
+    if args.command == "sample-sheet":
+        return _sample_sheet(args)
     if args.command == "train":
         return _train(args)
     if args.command == "evaluate":

@@ -62,6 +62,13 @@ def test_notebook_clone_params_and_drive_runs():
     for sub in ("train", "evaluate", "export"):
         assert "--run $RUN_DIR" in cell_with(sub), sub
     assert "--out $RUNS/manifest.csv" in cell_with("manifest")
+    sample = cell_with("sample-sheet")
+    assert "--manifest $RUNS/manifest.csv" in sample and "--out $RUNS/samples" in sample
+    nb = load()
+    idx = [i for i, c in enumerate(nb.cells) if c.cell_type == "code"]
+    order = [next(i for i in idx if f"planted_ml {s}" in nb.cells[i].source)
+             for s in ("manifest", "sample-sheet", "train")]
+    assert order == sorted(order)
     for sub in ("evaluate", "export"):
         assert "--experiments $EXPERIMENTS" in cell_with(sub), sub
     assert "--ship" not in text

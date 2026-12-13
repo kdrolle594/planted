@@ -48,4 +48,4 @@ Run the tests (they should all pass):
 ml/.venv/Scripts/python -m pytest ml/tests -q
 ```
 
-The command line steps, in order: `python -m planted_ml fetch | manifest | train | evaluate | export`. Run `python -m planted_ml --help` for the options.
+The command line steps, in order: `python -m planted_ml fetch | manifest | train | evaluate | export`. Two helpers sit beside them: `sort-sheet` makes numbered contact sheets and a CSV for hand-sorting a mixed folder, and `sample-sheet` draws random manifest photos per source and label so you can check them by eye. Run `python -m planted_ml --help` for the options.

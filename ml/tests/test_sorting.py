@@ -187,3 +187,98 @@ def test_sort_sheet_unknown_source_or_no_sort_folders_fails(tmp_path, make_image
                                        encoding="utf-8")
     assert _run_sheet(tmp_path, raw, maps, sources, tmp_path / "s", tmp_path / "o") == 1
     assert "sort" in capsys.readouterr().err
+
+
+def test_sort_sheet_draws_36_numbered_tiles_per_sheet(tmp_path, make_image):
+    from PIL import Image
+
+    from planted_ml.sorting import write_sort_sheet
+
+    photos = []
+    for i in range(40):
+        p = make_image(tmp_path / "img" / f"{i}.jpg", color=(i * 5, 90, 30))
+        photos.append((f"img/{i}.jpg", p, f"sha{i}"))
+    _, sheets = write_sort_sheet(photos, {}, tmp_path / "out", "src")
+    assert [s.name for s in sheets] == ["src-sheet-001.jpg", "src-sheet-002.jpg"]
+    with Image.open(sheets[0]) as a, Image.open(sheets[1]) as b:
+        assert a.size == (6 * 220, 6 * 240)  # 6 rows of 36, no title band
+        assert b.size == (6 * 220, 1 * 240)  # the last 4 photos
+
+
+# ---- the sample-sheet command (a look at random manifest photos per source and label) ----
+
+
+def _sample_manifest(tmp_path, make_image):
+    from planted_ml.manifest import ManifestRow, write_manifest
+
+    rows = []
+    groups = [("lab-src", "lab", "guava__green", 20), ("field-src", "field", "guava__green", 5),
+              ("field-src", "field", "tomato__breaker", 3)]
+    for source, role, label, n in groups:
+        for i in range(n):
+            p = make_image(tmp_path / "img" / source / label / f"{i}.jpg", color=(i * 10, 80, 40))
+            rows.append(ManifestRow(str(p), label, source, role, f"{source}-{label}-{i}",
+                                    "train" if i % 2 else "val", f"{source}{label}{i}"))
+    manifest = tmp_path / "manifest.csv"
+    write_manifest(rows, manifest)
+    return rows, manifest
+
+
+def test_write_sample_sheets_one_titled_sheet_per_source_and_label(tmp_path, make_image):
+    from planted_ml.sorting import write_sample_sheets
+
+    rows, _ = _sample_manifest(tmp_path, make_image)
+    out = tmp_path / "samples"
+    sheets = write_sample_sheets(rows, out, per=12, seed=0)
+    assert sorted(s.name for s in sheets) == [
+        "field-src__guava__green-sheet-001.jpg",
+        "field-src__tomato__breaker-sheet-001.jpg",
+        "lab-src__guava__green-sheet-001.jpg",
+    ]
+
+
+def test_sample_sheet_picks_are_random_but_repeatable(tmp_path, make_image):
+    from planted_ml.sorting import pick_samples
+
+    rows, _ = _sample_manifest(tmp_path, make_image)
+    a = pick_samples(rows, per=12, seed=0)
+    assert pick_samples(list(reversed(rows)), per=12, seed=0) == a  # input order doesn't matter
+    assert [(k, len(v)) for k, v in a.items()] == [
+        (("field-src", "field", "guava__green"), 5),
+        (("field-src", "field", "tomato__breaker"), 3),
+        (("lab-src", "lab", "guava__green"), 12),
+    ]
+    lab = a[("lab-src", "lab", "guava__green")]
+    assert len({r.path for r in lab}) == 12
+    assert pick_samples(rows, per=12, seed=1)[("lab-src", "lab", "guava__green")] != lab
+
+
+def test_sample_sheet_title_band(tmp_path, make_image):
+    from PIL import Image
+
+    from planted_ml.sorting import write_sample_sheets
+
+    rows, _ = _sample_manifest(tmp_path, make_image)
+    sheets = write_sample_sheets(rows, tmp_path / "samples", per=12, seed=0)
+    lab = next(s for s in sheets if s.name.startswith("lab-src"))
+    with Image.open(lab) as img:
+        assert img.size[1] > 2 * 240  # 12 tiles = 2 rows, plus the title band
+        assert img.size[1] < 3 * 240
+
+
+def test_cli_sample_sheet(tmp_path, make_image, capsys):
+    from planted_ml.__main__ import main
+    from planted_ml.config import REPO_ROOT
+
+    _, manifest = _sample_manifest(tmp_path, make_image)
+    out = tmp_path / "samples"
+    argv = ["sample-sheet", "--config", str(REPO_ROOT / "ml/configs/fruit.toml"),
+            "--manifest", str(manifest), "--out", str(out)]
+    assert main(argv + ["--per", "4", "--seed", "3"]) == 0
+    assert len(list(out.glob("*-sheet-*.jpg"))) == 3
+    assert "3 sheet" in capsys.readouterr().out
+    assert main(argv + ["--per", "0"]) == 1
+    assert capsys.readouterr().err.startswith("error:")
+    assert main(["sample-sheet", "--config", str(REPO_ROOT / "ml/configs/fruit.toml"),
+                 "--manifest", str(tmp_path / "missing.csv"), "--out", str(out)]) == 1
+    assert capsys.readouterr().err.startswith("error:")
