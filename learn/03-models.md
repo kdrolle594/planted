@@ -110,7 +110,7 @@ If not, it ships the full-size model. It also refuses a file over `max_model_mb`
 
 **The non-commercial rule.** Some photo collections, such as MangoLeafBD, may only be used non-commercially. These are marked `noncommercial = true`. A `--ship` export that used them also needs `--noncommercial-ok`. The manifest then says `"nonCommercial": true`, and its `credits` list names every source the model learned from. Planted can use them only while it stays free, with no ads, paid tiers or in-app purchases. If that changes, retrain without them first.
 
-**The ShareAlike rule.** PlantVillage, the biggest disease collection, is licensed CC BY-SA 3.0. "SA" means **ShareAlike**: anything built from it must be shared under the same license. So the shipped disease model must credit PlantVillage and be released under CC BY-SA. Export spots this by itself. When any source's license says "SA" or "ShareAlike", `model-manifest.json` gets `"modelLicense": "CC-BY-SA-3.0"`. Otherwise `modelLicense` is `null`. The app should show that license and the `credits` list next to the model.
+**The ShareAlike rule.** PlantVillage, the disease model's big lab collection, is licensed CC BY-SA 3.0. "SA" means **ShareAlike**: anything built from it must be shared under the same license. So the shipped disease model must credit PlantVillage and be released under CC BY-SA. Export spots this by itself. When any source's license says "SA" or "ShareAlike", `model-manifest.json` gets `"modelLicense": "CC-BY-SA-3.0"`. Otherwise `modelLicense` is `null`. The app should show that license and the `credits` list next to the model.
 
 A real disease release needs both flags, `--ship --noncommercial-ok`, because MangoLeafBD is non-commercial.
 
