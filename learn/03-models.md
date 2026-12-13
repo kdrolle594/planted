@@ -143,7 +143,7 @@ Some collections put two of our stages in one folder. For example, the tomato se
 4. Download it as CSV. Save it in the repo as `ml/sources/sorted/<source id>.csv` (same name), then commit and push it (or ask Claude to).
 5. Next time the manifest cell runs, it uses your labels. Its report lists blank rows as "not sorted yet" and `skip` rows as "sorted as skip". A typo shows up as "label not in taxonomy".
 
-Running `sort-sheet` again keeps every label already in the repo's CSV, so you can sort a few sheets at a time. Photos are matched by their file contents (a sha1 fingerprint), not their path, so the CSV keeps working if the folder moves.
+Running `sort-sheet` again keeps every label already in the repo's CSV, and every label in the CSV already in the sorting folder on Drive, so you can sort a few sheets at a time. If the two disagree, the Drive copy wins and the command prints the photo. Photos are matched by their file contents (a sha1 fingerprint), not their path, so the CSV keeps working if the folder moves.
 
 **Try this:** sort one sheet (36 photos) and count how many you weren't sure about. Those are the ones the model will find hard too.
 

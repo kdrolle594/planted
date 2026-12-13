@@ -101,9 +101,15 @@ def build_manifest(
     taxonomy: dict[str, LabelInfo],
     cfg: ModelConfig,
     sorted_labels: dict[str, str] | None = None,
+    source_crops: dict[str, set[str]] | None = None,
 ) -> tuple[list[ManifestRow], BuildReport]:
-    """sorted_labels: sha1 -> hand label for rows whose mapping said "sort" (see sorting.py)."""
+    """sorted_labels: sha1 -> hand label for rows whose mapping said "sort" (see sorting.py).
+
+    source_crops: source id -> crop ids its mapping already uses. A hand label for any other
+    crop (a banana photo typed as tomato__red) is dropped rather than trusted.
+    """
     sorted_labels = sorted_labels or {}
+    source_crops = source_crops or {}
     dropped: list[tuple[str, str]] = []
     survivors: list[tuple[Row, str]] = []
     for row in rows:
@@ -114,6 +120,8 @@ def build_manifest(
                 reason = "not sorted yet"
             elif hand == SKIP:
                 reason = "sorted as skip"
+            elif row.source in source_crops and hand.split("__", 1)[0] not in source_crops[row.source]:
+                reason = f"hand label crop not in source: {hand}"
             else:
                 row = dataclasses.replace(row, label=hand)
         if reason:

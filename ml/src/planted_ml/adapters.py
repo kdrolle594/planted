@@ -1,6 +1,8 @@
 """Turn raw datasets and Fruit tracker exports into uniform Row records."""
 
 import csv
+import hashlib
+import os
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -62,6 +64,11 @@ def _read_mapping(path: Path) -> dict:
 def load_mapping(path: Path) -> tuple[list[str], dict[str, str]]:
     data = _read_mapping(path)
     return list(data["roots"]), dict(data["classes"])
+
+
+def mapping_crops(path: Path) -> set[str]:
+    """Crop ids the mapping's labels name (e.g. {"banana"}); skip, sort and negatives add none."""
+    return {label.split("__", 1)[0] for label in load_mapping(path)[1].values() if "__" in label}
 
 
 def mapping_format(path: Path) -> str:
@@ -157,7 +164,9 @@ def voc_rows(raw_dir: Path, source: Source, mapping_path: Path) -> list[Row]:
     """Rows for a box-annotated source: each root holds Annotations/*.xml and JPEGImages/.
 
     Every object whose name maps to a label is cut out as a padded square crop, written once
-    under <raw_dir>/.crops/ and reused after that. All crops of one photo share its group, so
+    under <raw_dir>/.crops/pad-<pad>/ and reused after that. The file name carries a hash of
+    the crop window, so editing a box or the pad writes a fresh crop instead of reusing a stale
+    one. All crops of one photo share its group, so
     they land in the same split. Boxes are clipped to the photo; empty boxes are skipped.
     """
     from PIL import Image
@@ -166,7 +175,7 @@ def voc_rows(raw_dir: Path, source: Source, mapping_path: Path) -> list[Row]:
     roots, classes = data["roots"], data["classes"]
     pad = float(data.get("pad", _DEFAULT_PAD))
     raw_dir = Path(raw_dir).resolve()
-    crops_dir = raw_dir / ".crops"
+    crops_dir = raw_dir / ".crops" / f"pad-{pad:g}"
     found: list[tuple[Path, list[tuple[str, tuple[float, float, float, float]]]]] = []
     names: set[str] = set()
     for root in roots:
@@ -194,17 +203,29 @@ def voc_rows(raw_dir: Path, source: Source, mapping_path: Path) -> list[Row]:
         out_dir = crops_dir / Path(rel).parent
         with Image.open(image) as img:
             size = img.size
-            kept = [(i, label, b) for i, label, raw in wanted if (b := _clamp_box(raw, size)) is not None]
-            todo = [(i, b) for i, _, b in kept if not (out_dir / f"{image.stem}__{i}.jpg").is_file()]
+            kept = []
+            for i, label, raw in wanted:
+                b = _clamp_box(raw, size)
+                if b is not None:
+                    crop = _crop_box(size, b, pad)
+                    kept.append((i, label, crop, out_dir / _crop_name(image.stem, i, crop)))
+            todo = [(crop, path) for _, _, crop, path in kept if not path.is_file()]
             if todo:
                 out_dir.mkdir(parents=True, exist_ok=True)
                 rgb = img.convert("RGB")
-                for i, b in todo:
-                    rgb.crop(_crop_box(size, b, pad)).save(out_dir / f"{image.stem}__{i}.jpg", "JPEG", quality=95)
-        for i, label, _ in kept:
-            rows.append(Row(str(out_dir / f"{image.stem}__{i}.jpg"), label, source.id, source.role,
-                            f"{source.id}:{rel}"))
+                for crop, path in todo:
+                    tmp = path.with_name(path.name + ".writing")
+                    rgb.crop(crop).save(tmp, "JPEG", quality=95)
+                    os.replace(tmp, path)  # a disconnect mid-write never leaves a truncated crop
+        for i, label, _, path in kept:
+            rows.append(Row(str(path), label, source.id, source.role, f"{source.id}:{rel}"))
     return rows
+
+
+def _crop_name(stem: str, index: int, crop: tuple[int, int, int, int]) -> str:
+    """The crop's file name carries a hash of its pixel window, so a changed box or pad makes a new file."""
+    tag = hashlib.sha1(",".join(map(str, crop)).encode()).hexdigest()[:8]
+    return f"{stem}__{index}-{tag}.jpg"
 
 
 def tracker_rows(export_dir: Path, source: Source) -> list[Row]:

@@ -66,6 +66,29 @@ def test_sort_rows_take_hand_labels_and_unsorted_are_dropped(tmp_path, make_imag
     assert reasons[str(d)] == "label not in taxonomy: banana__nope"
 
 
+def test_hand_label_for_a_crop_the_source_does_not_cover_is_dropped(tmp_path, make_image, tiny_cfg):
+    a = make_image(tmp_path / "a.jpg", color=(10, 20, 30))
+    b = make_image(tmp_path / "b.jpg", color=(40, 50, 60))
+    rows = [Row(str(a), SORT, "bunches", "field", "g1"), Row(str(b), SORT, "bunches", "field", "g2")]
+    cfg = dataclasses.replace(tiny_cfg, min_images_per_class=0)
+    out, report = build_manifest(
+        rows, _tax("banana__young", "tomato__red"), cfg,
+        sorted_labels={_sha(a): "banana__young", _sha(b): "tomato__red"},
+        source_crops={"bunches": {"banana"}},
+    )
+    assert [r.label for r in out] == ["banana__young"]
+    assert dict(report.dropped)[str(b)] == "hand label crop not in source: tomato__red"
+
+
+def test_mapping_crops_lists_the_crops_a_mapping_uses(tmp_path):
+    from planted_ml.adapters import mapping_crops
+
+    m = tmp_path / "m.toml"
+    m.write_text('roots = ["."]\n[classes]\nA = "banana__full"\nB = "sort"\nC = "skip"\n'
+                 'D = "not_a_supported_fruit"\n', encoding="utf-8")
+    assert mapping_crops(m) == {"banana"}
+
+
 def test_sort_rows_without_any_labels_are_all_dropped(tmp_path, make_image, tiny_cfg):
     a = make_image(tmp_path / "a.jpg")
     cfg = dataclasses.replace(tiny_cfg, min_images_per_class=0)
@@ -131,6 +154,31 @@ def test_sort_sheet_lists_only_sort_photos_and_keeps_labels_already_typed(tmp_pa
     assert sheets
     # the filled-in file loads straight back
     assert load_sorted(out)[_sha(k0)] == "banana__young"
+
+
+def test_sort_sheet_keeps_unsaved_edits_in_the_out_csv_and_drive_wins_conflicts(tmp_path, make_image, capsys):
+    raw, maps, sources = _sort_setup(tmp_path, make_image)
+    k0, k1, k2 = (raw / "bunches" / "Keep" / f"k{i}.jpg" for i in range(3))
+    sorted_dir = tmp_path / "repo-sorted"
+    _write_sorted(sorted_dir / "bunches.csv", [[1, "Keep/k0.jpg", _sha(k0), "banana__young"],
+                                               [2, "Keep/k1.jpg", _sha(k1), "banana__young"]])
+    out = tmp_path / "sheets"
+    # typed on Drive but never copied into the repo
+    _write_sorted(out / "bunches.csv", [[2, "Keep/k1.jpg", _sha(k1), "banana__filling"],
+                                        [3, "Keep/k2.jpg", _sha(k2), "skip"]])
+    assert _run_sheet(tmp_path, raw, maps, sources, sorted_dir, out) == 0
+    labels = load_sorted(out)
+    assert labels == {_sha(k0): "banana__young", _sha(k1): "banana__filling", _sha(k2): "skip"}
+    printed = capsys.readouterr().out
+    assert "Keep/k1.jpg" in printed and "banana__filling" in printed and "banana__young" in printed
+
+
+def test_sort_sheet_unmapped_folder_is_an_error_line(tmp_path, make_image, capsys):
+    raw, maps, sources = _sort_setup(tmp_path, make_image)
+    make_image(raw / "bunches" / "Mystery" / "m.jpg")
+    assert _run_sheet(tmp_path, raw, maps, sources, tmp_path / "s", tmp_path / "o") == 1
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "Mystery" in err
 
 
 def test_sort_sheet_unknown_source_or_no_sort_folders_fails(tmp_path, make_image, capsys):

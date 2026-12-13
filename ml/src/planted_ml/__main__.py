@@ -116,6 +116,7 @@ def _manifest(args: argparse.Namespace) -> int:
     from planted_ml.sources import load_sources
     from planted_ml.taxonomy import load_taxonomy
 
+    from planted_ml.adapters import mapping_crops
     from planted_ml.sorting import load_sorted
 
     cfg = load_config(args.config)
@@ -125,7 +126,13 @@ def _manifest(args: argparse.Namespace) -> int:
         print(f"error: no images found for the {cfg.name} model under {args.raw}", file=sys.stderr)
         return 1
     sorted_labels = load_sorted(args.sorted or REPO_ROOT / "ml/sources/sorted")
-    manifest, report = build_manifest(rows, load_taxonomy(cfg), cfg, sorted_labels=sorted_labels)
+    source_crops = {
+        sid: mapping_crops(REPO_ROOT / "ml/sources/mappings" / s.mapping)
+        for sid, s in sources.items() if s.mapping is not None
+    }
+    manifest, report = build_manifest(
+        rows, load_taxonomy(cfg), cfg, sorted_labels=sorted_labels, source_crops=source_crops
+    )
     write_manifest(manifest, args.out)
     text = report.to_markdown()
     Path(f"{args.out}.report.md").write_text(text, encoding="utf-8")
@@ -136,10 +143,10 @@ def _manifest(args: argparse.Namespace) -> int:
 def _sort_sheet(args: argparse.Namespace) -> int:
     import hashlib
 
-    from planted_ml.adapters import SORT
+    from planted_ml.adapters import SORT, UnmappedClassError
     from planted_ml.config import REPO_ROOT, load_config
     from planted_ml.manifest import collect_rows
-    from planted_ml.sorting import load_sorted, write_sort_sheet
+    from planted_ml.sorting import load_sorted, load_sorted_file, write_sort_sheet
     from planted_ml.sources import load_sources
 
     try:
@@ -157,8 +164,17 @@ def _sort_sheet(args: argparse.Namespace) -> int:
         for r in rows:
             sha = hashlib.sha1(Path(r.path).read_bytes()).hexdigest()
             photos.append((Path(r.path).resolve().relative_to(base).as_posix(), Path(r.path), sha))
+        # Labels typed into the CSV on Drive but not yet saved to the repo must survive a rerun.
+        shown = {sha: name for name, _, sha in photos}
+        drive_csv = args.out / f"{args.source}.csv"
+        if drive_csv.is_file():
+            for sha, label in load_sorted_file(drive_csv).items():
+                if known.get(sha) not in (None, label):
+                    print(f"conflict: {shown.get(sha, sha)} is {label!r} in {drive_csv} but "
+                          f"{known[sha]!r} in the repo; keeping {label!r}")
+                known[sha] = label
         csv_path, sheets = write_sort_sheet(photos, known, args.out, args.source)
-    except (ValueError, OSError) as err:
+    except (ValueError, OSError, UnmappedClassError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
     done = sum(1 for _, _, sha in photos if known.get(sha))

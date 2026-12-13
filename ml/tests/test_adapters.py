@@ -209,6 +209,52 @@ def test_voc_rows_crop_each_mapped_box_and_share_the_photo_group(tmp_path):
     assert sorted(r.path for r in again) == sorted(r.path for r in rows)
 
 
+def test_voc_changing_pad_rebuilds_the_crops(tmp_path):
+    from PIL import Image
+
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (400, 300), [("riped", (100, 100, 180, 180))])
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"}, extra="pad = 0.25\n")
+    (first,) = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"}, extra="pad = 0.5\n")
+    (second,) = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    with Image.open(first.path) as a, Image.open(second.path) as b:
+        assert (a.size, b.size) == ((120, 120), (160, 160))
+
+
+def test_voc_changing_a_box_rebuilds_its_crop(tmp_path):
+    from PIL import Image
+
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (400, 300), [("riped", (100, 100, 180, 180))])
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"}, extra="pad = 0\n")
+    voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    _voc(raw / "set", "f1", (400, 300), [("riped", (100, 100, 140, 140))])
+    (row,) = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    with Image.open(row.path) as crop:
+        assert crop.size == (40, 40)
+
+
+def test_voc_a_leftover_temp_crop_is_not_used(tmp_path):
+    from PIL import Image
+
+    raw = tmp_path / "raw" / "agrob"
+    _voc(raw / "set", "f1", (400, 300), [("riped", (100, 100, 180, 180))])
+    m = _voc_mapping(tmp_path, {"riped": "tomato__red"})
+    (row,) = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    final = Path(row.path)
+    final.unlink()
+    leftovers = [final.with_name(final.name + suffix) for suffix in (".tmp", ".writing")]
+    for p in leftovers:
+        p.write_bytes(b"\xff\xd8 truncated")  # what a disconnect mid-write leaves
+    (again,) = voc_rows(raw, _source("agrob", mapping="m.toml"), m)
+    assert Path(again.path) == final
+    with Image.open(final) as crop:
+        crop.load()
+        assert crop.size == (120, 120)
+    assert not list(final.parent.glob("*.writing"))
+
+
 def test_voc_crop_is_kept_inside_the_photo(tmp_path):
     from PIL import Image
 

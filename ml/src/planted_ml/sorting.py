@@ -27,19 +27,29 @@ def load_sorted(sorted_dir: Path) -> dict[str, str]:
     if not sorted_dir.is_dir():
         return out
     for path in sorted(sorted_dir.glob("*.csv")):
-        with open(path, newline="", encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            if tuple(reader.fieldnames or ()) != SORT_COLUMNS:
-                raise ValueError(f"{path}: header must be {','.join(SORT_COLUMNS)}, got {reader.fieldnames}")
-            for rec in reader:
-                sha, label = (rec["sha1"] or "").strip(), (rec["label"] or "").strip()
-                if not sha or not label:
-                    continue
-                if sha in out and out[sha] != label:
-                    raise ValueError(
-                        f"photo {sha} has two labels: {out[sha]!r} ({where[sha]}) and {label!r} ({path})"
-                    )
-                out[sha], where[sha] = label, str(path)
+        for sha, label in load_sorted_file(path).items():
+            if sha in out and out[sha] != label:
+                raise ValueError(
+                    f"photo {sha} has two labels: {out[sha]!r} ({where[sha]}) and {label!r} ({path})"
+                )
+            out[sha], where[sha] = label, str(path)
+    return out
+
+
+def load_sorted_file(path: Path) -> dict[str, str]:
+    """sha1 -> label from one sorted-labels CSV (blank labels ignored)."""
+    out: dict[str, str] = {}
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if tuple(reader.fieldnames or ()) != SORT_COLUMNS:
+            raise ValueError(f"{path}: header must be {','.join(SORT_COLUMNS)}, got {reader.fieldnames}")
+        for rec in reader:
+            sha, label = (rec["sha1"] or "").strip(), (rec["label"] or "").strip()
+            if not sha or not label:
+                continue
+            if sha in out and out[sha] != label:
+                raise ValueError(f"{path}: photo {sha} has two labels: {out[sha]!r} and {label!r}")
+            out[sha] = label
     return out
 
 
