@@ -17,7 +17,7 @@ VERSION = "2026-12-20.1"
 MANIFEST_KEYS = {
     "model", "version", "file", "sha256", "bytes", "precision", "backbone", "input", "output",
     "labels", "unsupportedLabel", "notSureBelow", "metrics", "cropAnswer", "sources", "shipOk",
-    "nonCommercial", "credits",
+    "nonCommercial", "credits", "modelLicense",
 }
 
 
@@ -481,3 +481,24 @@ def test_non_ship_without_registry_says_noncommercial_unknown(trained_run, tmp_p
     manifest = _export(trained_run, out_dir=tmp_path / "out", sources_path=tmp_path / "missing.toml")
     assert manifest["nonCommercial"] is None
     assert all(c["license"] is None for c in manifest["credits"])
+    assert manifest["modelLicense"] is None
+
+
+# --- ShareAlike sources (R10: PlantVillage is CC BY-SA 3.0) -------------------------------------
+
+
+def test_share_alike_source_sets_model_license(trained_run, tmp_path, make_sources):
+    sources = make_sources(tmp_path / "sa.toml", {"lab-a": True, "lab-b": True})
+    text = sources.read_text(encoding="utf-8")
+    head, lab_b = text.split('id = "lab-b"')
+    sources.write_text(head + 'id = "lab-b"' + lab_b.replace("CC-BY-4.0", "CC BY-SA 3.0"), encoding="utf-8")
+    manifest = _export(trained_run, ship=True, out_dir=tmp_path / "out", sources_path=sources)
+    assert manifest["modelLicense"] == "CC-BY-SA-3.0"
+    written = json.loads((tmp_path / "out" / "model-manifest.json").read_text(encoding="utf-8"))
+    assert written["modelLicense"] == "CC-BY-SA-3.0"
+    assert {"id": "lab-b", "license": "CC BY-SA 3.0", "url": "https://example.org/lab-b"} in manifest["credits"]
+
+
+def test_no_share_alike_source_leaves_model_license_null(trained_run, tmp_path):
+    manifest = _export(trained_run, ship=True, out_dir=tmp_path / "out")
+    assert manifest["modelLicense"] is None

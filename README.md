@@ -42,7 +42,7 @@ ml/.venv/Scripts/pip install -e "ml[dev]"
 
 Colab brings its own PyTorch, so the notebook skips this.
 
-Run the tests (136 should pass):
+Run the tests (they should all pass):
 
 ```bash
 ml/.venv/Scripts/python -m pytest ml/tests -q

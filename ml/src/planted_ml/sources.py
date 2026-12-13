@@ -36,6 +36,15 @@ def _looks_noncommercial(license: str) -> bool:
     return bool(_NC_TOKEN.search(license) or _NC_WORDS.search(license))
 
 
+_SA_TOKEN = re.compile(r"(?<![A-Za-z])SA(?![A-Za-z])", re.IGNORECASE)
+_SA_WORDS = re.compile(r"share[- ]?alike", re.IGNORECASE)
+
+
+def looks_share_alike(license: str) -> bool:
+    """True for ShareAlike licences (e.g. CC BY-SA): a model trained on them must use the same licence."""
+    return bool(_SA_TOKEN.search(license) or _SA_WORDS.search(license))
+
+
 _REQUIRED = ("id", "models", "url", "license", "ship_ok", "role", "fetch")
 
 

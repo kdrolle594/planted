@@ -11,10 +11,10 @@ From lesson 1 you know a photo is just an array of numbers. A classifier turns t
 
 The labels come from `content/crops/*.json` (fruit stages) and `ml/configs/disease_labels.toml` (diseases, pests, healthy). Every model also gets one extra label for "this isn't something I know". It is `not_a_supported_fruit` for fruit and `unsupported` for disease. It's built in [`taxonomy.py`](../ml/src/planted_ml/taxonomy.py).
 
-**Try this:** open `content/crops/papaya.json` and count the entries under `fruitStages`. Each one becomes a fruit label such as `papaya__full_size_green`. (The disease list in `ml/configs/disease_labels.toml` is empty for now. Once it has entries, count those too and see which crop has the most.)
+**Try this:** open `content/crops/papaya.json` and count the entries under `fruitStages`. Each one becomes a fruit label such as `papaya__full_size_green`. Then open `ml/configs/disease_labels.toml` (it lists 84 disease, pest and healthy labels) and see which crop has the most.
 
 ## Where the photos come from
-Every photo collection we use gets an entry in `ml/sources/sources.toml` (the list is being filled in as each collection is checked). For each one it records the web address, the license, a quote from the license, and the day we checked it. It also records one yes/no answer, `ship_ok`: *are we allowed to share a model trained on this?* Each source also has a **role**:
+Every photo collection we use has an entry in `ml/sources/sources.toml`. For each one it records the web address, the license, a quote from the license, and the day we checked it. It also records one yes/no answer, `ship_ok`: *are we allowed to share a model trained on this?* Each source also has a **role**:
 
 - `lab`: photos taken in a lab, one leaf on a plain background. Easy, but not like real life.
 - `field`: leaves photographed outdoors. Much closer to what you'll take.
@@ -25,7 +25,7 @@ Code: [`sources.py`](../ml/src/planted_ml/sources.py) reads the list. [`fetch.py
 
 Downloads go into a `.partial` folder first and are renamed only when they finish. So a dropped connection can't leave half a dataset that looks complete.
 
-**Try this:** once the list has entries, open `ml/sources/sources.toml` and find a source with `ship_ok = false`. Read its `license_quote` and decide if you agree.
+**Try this:** open `ml/sources/sources.toml` and find a source with `ship_ok = false`. Read its `license_quote` and decide if you agree.
 
 ## Why we start from a "pretrained backbone"
 Teaching a network from zero to see edges, textures and shapes takes millions of photos. We don't have those. So we borrow a **backbone**: a network already trained on over a million everyday photos (ImageNet). It already knows what edges, spots, veins and curves look like.
@@ -108,6 +108,10 @@ If not, it ships the full-size model. It also refuses a file over `max_model_mb`
 
 **The non-commercial rule.** Some photo collections, such as MangoLeafBD, may only be used non-commercially. These are marked `noncommercial = true`. A `--ship` export that used them also needs `--noncommercial-ok`. The manifest then says `"nonCommercial": true`, and its `credits` list names every source the model learned from. Planted can use them only while it stays free, with no ads, paid tiers or in-app purchases. If that changes, retrain without them first.
 
+**The ShareAlike rule.** PlantVillage, the biggest disease collection, is licensed CC BY-SA 3.0. "SA" means **ShareAlike**: anything built from it must be shared under the same license. So the shipped disease model must credit PlantVillage and be released under CC BY-SA. Export spots this by itself. When any source's license says "SA" or "ShareAlike", `model-manifest.json` gets `"modelLicense": "CC-BY-SA-3.0"`. Otherwise `modelLicense` is `null`. The app should show that license and the `credits` list next to the model.
+
+A real disease release needs both flags, `--ship --noncommercial-ok`, because MangoLeafBD is non-commercial.
+
 **Try this:** run the notebook's export cell as it is. It runs without `--ship`. The files land in `<run>/export/` on Drive. Open `model-manifest.json` there. Find `precision`, `bytes` and `shipOk`.
 
 ## Running it: the Colab notebook
@@ -126,7 +130,7 @@ After a run, copy the new row from the Drive `experiments.md` into `ml/experimen
 As you use the Fruit tracker, you collect more labelled photos of your own trees. They're the best training data we have, because they match your yard. To fold them in:
 
 1. In the app, **Export photos** (see note 2). You get a `.zip`.
-2. Unzip it as a new folder inside `MyDrive/Planted/data/raw/<id>/`, where `<id>` is the source id of the `yard` (tracker) entry in `ml/sources/sources.toml`. Keep each export's own folder name (it starts with its date), since when two exports hold the same photo the one with the newer date wins. Keep earlier exports there too.
+2. Unzip it as a new folder inside `MyDrive/Planted/data/raw/<id>/`, where `<id>` is the source id of the `yard` (tracker) entry in `ml/sources/sources.toml`. Keep each export's own folder name, `planted-tracked-fruit-<date>` (for example `planted-tracked-fruit-2026-12-20`). The folders are read in name order, so when two exports hold the same photo the one with the newer date wins. Keep earlier exports there too. Two exports made on the same day get the same name, so the second would land on top of the first. Rename the second one by adding `-2` to the end (`planted-tracked-fruit-2026-12-20-2`). That name sorts after the first, so its labels win.
 3. Open the notebook. Set a **new** `RUN` name. A new manifest needs a new run folder.
 4. Run the cells top to bottom: manifest (read its report), train, evaluate.
 5. Compare the new row in `experiments.md` with the old one. Better? Export a new `VERSION`.
@@ -140,7 +144,7 @@ Some collections put two of our stages in one folder. For example, the tomato se
    `!cd /content/Planted && python -m planted_ml sort-sheet --config ml/configs/fruit.toml --raw $RAW --source banana-bunch-harvest --out /content/drive/MyDrive/Planted/sorting`
 2. In `MyDrive/Planted/sorting/` you get `banana-bunch-harvest.csv` and pictures named `banana-bunch-harvest-sheet-001.jpg`, `-002.jpg` and so on. Each sheet shows 36 photos, each with a number.
 3. Open the CSV in Google Sheets. For each number, type the label in the `label` column. Use the full label, for example `banana__young` or `banana__filling` (or `tomato__young_green` / `tomato__mature_green`), any other stage of that crop if it fits better, or `skip` for a photo you don't want. You can leave rows blank and come back later. Copy-paste or fill-down saves typing.
-4. Download it as CSV. Save it in the repo as `ml/sources/sorted/<source id>.csv` (same name), then commit and push it (or ask Claude to).
+4. Download it as CSV. Save it in the repo as `ml/sources/sorted/<source id>.csv` (same name), then commit and push it (or ask Claude to). Push it to the branch the notebook downloads: `master` unless you changed `BRANCH` in the settings cell. The notebook only sees labels on that branch.
 5. Next time the manifest cell runs, it uses your labels. Its report lists blank rows as "not sorted yet" and `skip` rows as "sorted as skip". A typo shows up as "label not in taxonomy".
 
 Running `sort-sheet` again keeps every label already in the repo's CSV, and every label in the CSV already in the sorting folder on Drive, so you can sort a few sheets at a time. If the two disagree, the Drive copy wins and the command prints the photo. Photos are matched by their file contents (a sha1 fingerprint), not their path, so the CSV keeps working if the folder moves.

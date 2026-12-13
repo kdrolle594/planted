@@ -26,7 +26,7 @@ from planted_ml.config import REPO_ROOT, ModelConfig
 from planted_ml.evaluate import unsupported_index
 from planted_ml.manifest import ManifestRow
 from planted_ml.preprocess import _has_transparency, eval_tensor, load_rgb, preprocess_spec
-from planted_ml.sources import UnshippableDataError, assert_shippable, load_sources
+from planted_ml.sources import UnshippableDataError, assert_shippable, load_sources, looks_share_alike
 from planted_ml.taxonomy import load_taxonomy
 from planted_ml.train import load_checkpoint
 
@@ -40,6 +40,9 @@ _MB = 1024 * 1024
 _VERSION_RE = re.compile(r"\d{4}-\d{2}-\d{2}\.\d+")
 _ORIENTATION = 0x0112  # EXIF Orientation
 CROP_ANSWER = "sum of label probabilities per crop (labels.json crop field)"
+# A ShareAlike source (PlantVillage, CC BY-SA 3.0, ruling R10) means the model must be
+# released under the same licence.
+SHARE_ALIKE_LICENSE = "CC-BY-SA-3.0"
 
 
 class _Calibrated(torch.nn.Module):
@@ -229,6 +232,7 @@ def export_artifacts(
 
     With ship=True, a run trained on a noncommercial source is refused unless noncommercial_ok;
     the manifest then says "nonCommercial": true. "credits" lists every training source.
+    "modelLicense" is "CC-BY-SA-3.0" when any of them is ShareAlike, else null.
 
     Everything is built in a temporary folder first, so a refusal (unshippable data, model too
     big, bad version) leaves out_dir untouched.
@@ -291,6 +295,8 @@ def export_artifacts(
     non_commercial = None if registry is None else any(
         sid in known and known[sid].noncommercial for sid in used
     )
+    share_alike = any(sid in known and looks_share_alike(known[sid].license) for sid in used)
+    model_license = SHARE_ALIKE_LICENSE if share_alike else None
 
     calibration = _read_json(run_dir / "calibration.json", "temperature and cutoff")
     metrics = _read_json(run_dir / "metrics.json", "test metrics")
@@ -365,6 +371,7 @@ def export_artifacts(
             "shipOk": bool(ship),
             "nonCommercial": non_commercial,
             "credits": credits,
+            "modelLicense": model_license,
         }
         (files / "model-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 

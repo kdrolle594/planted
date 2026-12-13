@@ -335,6 +335,25 @@ def test_ship_ok_nc_license_needs_noncommercial_flag(tmp_path, lic):
         assert load_sources(write(tmp_path, entry(license=fine)), "disease")["a"].ship_ok is True
 
 
+@pytest.mark.parametrize(
+    "lic,want",
+    [("CC BY-SA 3.0", True), ("CC-BY-SA-4.0", True), ("cc-by-nc-sa-3.0", True),
+     ("Creative Commons Attribution-ShareAlike 4.0", True), ("share-alike", True),
+     ("CC BY 4.0", False), ("CC BY-NC 3.0", False), ("USA public domain", False),
+     ("Salsa license", False), ("user's own photos", False)],
+)
+def test_looks_share_alike(lic, want):
+    from planted_ml.sources import looks_share_alike
+
+    assert looks_share_alike(lic) is want
+
+
+def test_real_plantvillage_license_is_share_alike():
+    from planted_ml.sources import looks_share_alike
+
+    assert looks_share_alike(load_sources(REGISTRY, "disease")["plantvillage"].license)
+
+
 # ---- the real fruit registry and mappings ----
 
 FRUIT_TRACKER = "fruit-tracker"
