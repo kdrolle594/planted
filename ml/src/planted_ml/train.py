@@ -100,8 +100,15 @@ def train(
     pretrained: bool = True,
     device: str | None = None,
     max_epochs: int | None = None,
+    manifest_sha256: str | None = None,
+    allow_manifest_change: bool = False,
 ) -> Path:
-    """Train on split=="train" rows, validate on split=="val"; return run_dir/"best.pt"."""
+    """Train on split=="train" rows, validate on split=="val"; return run_dir/"best.pt".
+
+    manifest_sha256 (the manifest file's SHA-256) is stored in every checkpoint. Resuming with a
+    different one is refused unless allow_manifest_change: a rebuilt manifest can move photos
+    between splits, so val or test photos could leak into training halfway through a run.
+    """
     run_dir = Path(run_dir)
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     cuda = device.startswith("cuda")
@@ -125,6 +132,14 @@ def train(
             raise ValueError(
                 f"backbone {backbone!r} differs from the checkpoint's {resume['backbone']!r} "
                 f"in {run_dir}: use a new run dir"
+            )
+        old_sha = resume.get("manifest_sha256")
+        if old_sha and manifest_sha256 and old_sha != manifest_sha256 and not allow_manifest_change:
+            raise ValueError(
+                f"the manifest has changed since this run started in {run_dir} (SHA-256 "
+                f"{old_sha[:12]}... then, {manifest_sha256[:12]}... now). A rebuilt manifest can move "
+                "photos between train, val and test. Start a new run (a new RUN name), or pass "
+                "--allow-manifest-change to continue anyway"
             )
         if resume["epoch"] >= cfg.epochs:
             return best_path
@@ -215,6 +230,7 @@ def train(
             "input_size": cfg.input_size,
             "best_val_top1": best_val_top1,
             "sources": sources,
+            "manifest_sha256": manifest_sha256,
         }
         if improved:
             _atomic_save(ckpt, best_path)

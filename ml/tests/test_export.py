@@ -204,6 +204,17 @@ def test_parity_fixture(trained_run):
         assert [p for _, p in top] == pytest.approx([float(probs[i]) for i, _ in top], abs=1e-6)
 
 
+def test_non_finite_temperature_in_calibration_is_refused(trained_run, tmp_path):
+    tr = trained_run
+    cal = _calibration(tr)
+    cal["temperature"] = float("nan")
+    (tr.run_dir / "calibration.json").write_text(json.dumps(cal), encoding="utf-8")
+    out = tmp_path / "out"
+    with pytest.raises(ValueError, match="temperature"):
+        _export(tr, out_dir=out)
+    assert not out.exists()
+
+
 @pytest.mark.parametrize(
     "version", ["2026-12-20", "2026-12-20.", "26-12-20.1", "2026-12-20.x", "2026-13-01.1",
                 "2026-02-30.1", " 2026-12-20.1", "2026-12-20.1\n"]
@@ -350,6 +361,21 @@ def test_parity_includes_a_rotated_photo(trained_run, tmp_path, make_image):
     assert load_rgb(path).size == load_rgb(rotated).size == (40, 60)  # rotation still applies
     x = eval_tensor(load_rgb(path), tr.cfg)
     assert turned[0]["inputSum"] == pytest.approx(float(x.sum()), rel=1e-6)
+
+
+def test_parity_entries_name_source_and_original_path(trained_run, tmp_path, make_image):
+    tr = trained_run
+    photo = make_image(tmp_path / "raw" / "lab-a" / "Healthy leaves" / "p1.jpg", size=(60, 50))
+    rows = [_val_row(photo)] + tr.rows  # parity 0.jpg
+    out = tmp_path / "out"
+    export_artifacts(tr.cfg, tr.run_dir, rows, VERSION, out_dir=out, sources_path=tr.sources)
+    parity = json.loads((out / "parity" / "parity.json").read_text(encoding="utf-8"))
+    assert parity[0]["source"] == "lab-a"
+    assert parity[0]["sourcePath"] == "Healthy leaves/p1.jpg"  # relative to the source's raw folder
+    for entry in parity[1:]:
+        # the fixture's photos don't sit under a folder named after their source: file name only
+        assert entry["source"] in ("lab-a", "lab-b")
+        assert entry["sourcePath"].endswith(".jpg") and "/" not in entry["sourcePath"]
 
 
 @pytest.mark.parametrize("sources", [[], None])

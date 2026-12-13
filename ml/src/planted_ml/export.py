@@ -9,6 +9,7 @@ at least 99% of val images; otherwise it stays fp32.
 import datetime
 import hashlib
 import json
+import math
 import re
 import shutil
 import tempfile
@@ -64,6 +65,11 @@ def export_onnx(model: torch.nn.Module, temperature: float, input_size: int, out
     with warnings.catch_warnings():
         # The dynamo exporter needs onnxscript, which we do not install; the TorchScript one is fine.
         warnings.filterwarnings("ignore", "You are using the legacy TorchScript", DeprecationWarning)
+        # ...and that exporter calls torch's own deprecated setup_onnx_logging (torch 2.9+).
+        warnings.filterwarnings(
+            "ignore", "The feature will be removed", DeprecationWarning,
+            r"torch\.onnx\._internal\.torchscript_exporter\.utils",
+        )
         torch.onnx.export(
             wrapped,
             (dummy,),
@@ -198,6 +204,16 @@ def _parity_rows(pool: list[ManifestRow]) -> list[ManifestRow]:
     return picks
 
 
+def _source_path(row: ManifestRow) -> str:
+    """The photo's path inside its source's raw folder (raw/<source>/...), or just its file name
+    if the path has no folder named after the source. Never the full Drive path."""
+    parts = Path(row.path).parts
+    for i in range(len(parts) - 2, -1, -1):
+        if parts[i] == row.source:
+            return "/".join(parts[i + 1:])
+    return Path(row.path).name
+
+
 def _parity(model_path: Path, rows: list[ManifestRow], cfg: ModelConfig, parity_dir: Path) -> None:
     parity_dir.mkdir(parents=True, exist_ok=True)
     session = _session(model_path)
@@ -210,6 +226,8 @@ def _parity(model_path: Path, rows: list[ManifestRow], cfg: ModelConfig, parity_
         top = np.argsort(-probs, kind="stable")[: min(5, len(probs))]
         entries.append({
             "file": name,
+            "source": row.source,
+            "sourcePath": _source_path(row),
             "exifOrientation": orientation,
             "inputSum": float(x.sum(dtype=np.float64)),
             "inputFirst10": [float(v) for v in x.reshape(-1)[:10]],
@@ -299,6 +317,12 @@ def export_artifacts(
     model_license = SHARE_ALIKE_LICENSE if share_alike else None
 
     calibration = _read_json(run_dir / "calibration.json", "temperature and cutoff")
+    temperature = calibration.get("temperature")
+    if not (isinstance(temperature, (int, float)) and math.isfinite(temperature) and temperature > 0):
+        raise ValueError(
+            f"calibration.json in {run_dir} has temperature {temperature!r}, not a positive number: "
+            "rerun evaluate"
+        )
     metrics = _read_json(run_dir / "metrics.json", "test metrics")
     labels = list(meta["labels"])
     taxonomy = load_taxonomy(cfg)

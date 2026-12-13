@@ -37,7 +37,7 @@ We try two backbones, `mobilenetv3_large_100` and `efficientnet_b0`. Both are sm
 While training:
 - **Augmentation** (lesson 1): each time a photo is shown, it's randomly cropped, flipped, brightened and sometimes blurred. See `train_transform` in [`preprocess.py`](../ml/src/planted_ml/preprocess.py).
 - **Class weights**: rare labels get a bit more say, so the model doesn't just learn the common ones. See [`dataset.py`](../ml/src/planted_ml/dataset.py).
-- After every **epoch** (one pass over all the training photos) the run saves a checkpoint file `last.pt`. If Colab disconnects, reconnect and rerun the settings cell and Steps 1-4 first, because Colab wipes its runtime and the `/content/Planted` code copy. Then rerun the train cell. It **continues from the last finished epoch**. Don't change settings like `epochs` or `batch_size` partway through a run; the saved progress wouldn't match them.
+- After every **epoch** (one pass over all the training photos) the run saves a checkpoint file `last.pt`. If Colab disconnects, reconnect and rerun the settings cell and Steps 1-4 first, because Colab wipes its runtime and the `/content/Planted` code copy. Then rerun the train cell. It **continues from the last finished epoch**. Don't change settings like `epochs` or `batch_size` partway through a run; the saved progress wouldn't match them. Don't rebuild the manifest partway through either. The checkpoint keeps a **SHA-256 fingerprint** of the manifest file, and `train` refuses to continue if the file has changed, because a new manifest can move photos between the piles below. Start a new run instead (or, if you're sure, add `--allow-manifest-change`).
 
 **Try this:** in `ml/configs/fruit.toml`, change `epochs` from 20 to 5 *before* a fresh run. How much worse is the result in `report.md`?
 
@@ -95,7 +95,7 @@ The test grade, in [`evaluate.py`](../ml/src/planted_ml/evaluate.py), has a few 
 - `model.onnx`: the model itself, in **ONNX**, a format that runs in a browser and on phones. The temperature is baked in, so what comes out is already calibrated probabilities.
 - `labels.json`: the label list, each with its crop and stage or condition.
 - `model-manifest.json`: version, file size, a **SHA-256 fingerprint** of the model file, the preprocessing recipe, the cutoff, and the test results. The app can check it got the right file.
-- `parity/`: a handful of photos plus `parity.json`, the answers Python got for them. Later, the app's own preprocessing is run on these same photos. If its answers differ, the app is shrinking or normalising photos differently from training. That silently wrecks accuracy (lesson 1).
+- `parity/`: a handful of photos plus `parity.json`, the answers Python got for them. Each entry also names the photo's source and its path inside that source's folder, so you can find the original. Later, the app's own preprocessing is run on these same photos. If its answers differ, the app is shrinking or normalising photos differently from training. That silently wrecks accuracy (lesson 1).
 
 **Parity photos are cleaned.** They're re-saved with every piece of hidden photo data (**EXIF**: GPS location, phone model, time) removed. Only **rotation** is kept, so the photo still faces the right way. No location or phone details leave the building.
 

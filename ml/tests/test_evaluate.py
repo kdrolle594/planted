@@ -374,6 +374,24 @@ def test_cli_evaluate_missing_checkpoint(tmp_path, make_image, capsys):
     assert not (tmp_path / "exp.md").exists()
 
 
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 0.0, -1.0])
+def test_cli_evaluate_refuses_a_broken_temperature(trained_run, monkeypatch, capsys, bad):
+    import planted_ml.calibrate
+    from planted_ml.__main__ import main
+
+    tr = trained_run
+    before = (tr.run_dir / "calibration.json").read_text(encoding="utf-8")
+    log_before = tr.experiments.read_text(encoding="utf-8")
+    monkeypatch.setattr(planted_ml.calibrate, "fit_temperature", lambda logits, targets: bad)
+    code = main(["evaluate", "--config", str(tr.config), "--manifest", str(tr.manifest),
+                 "--run", str(tr.run_dir), "--experiments", str(tr.experiments)])
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith("error:") and "temperature" in err
+    assert (tr.run_dir / "calibration.json").read_text(encoding="utf-8") == before
+    assert tr.experiments.read_text(encoding="utf-8") == log_before
+
+
 # --- set_experiment_size ----------------------------------------------------------------------
 
 

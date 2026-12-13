@@ -181,6 +181,70 @@ def test_collect_rows_unmapped_non_yard_raises(tmp_path, tiny_cfg):
         collect_rows(tiny_cfg, {"bad": _src("bad", "lab", None)}, tmp_path)
 
 
+def _cli_manifest(tmp_path, raw, sorted_dir=None):
+    from planted_ml.__main__ import main
+    from planted_ml.config import REPO_ROOT
+
+    argv = ["manifest", "--config", str(REPO_ROOT / "ml/configs/fruit.toml"), "--raw", str(raw),
+            "--out", str(tmp_path / "out" / "manifest.csv"),
+            "--sorted", str(sorted_dir or tmp_path / "no-sorted")]
+    return main(argv)
+
+
+def _tracker_export(raw, make_image, header=None):
+    exp = raw / "fruit-tracker" / "planted-tracked-fruit-2026-12-01"
+    make_image(exp / "p.jpg")
+    head = header or ("photo_file,fruit_id,fruit_name,crop_id,stage_id,taken_on,picked_on,"
+                      "days_to_pick,width,height")
+    (exp / "labels.csv").write_text(head + "\np.jpg,f1,x,papaya,young_green,2026-01-01,,,300,200\n",
+                                    encoding="utf-8")
+
+
+def _assert_error_line(code, capsys, *words):
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith("error:") and "Traceback" not in err
+    for w in words:
+        assert w in err
+
+
+def test_cli_manifest_bad_sorted_csv_is_an_error_line(tmp_path, make_image, capsys):
+    raw = tmp_path / "raw"
+    _tracker_export(raw, make_image)
+    bad = tmp_path / "sorted"
+    bad.mkdir()
+    (bad / "x.csv").write_text("n,file,sha1,label\n1,a.jpg,aaa,banana__young\n", encoding="utf-8")
+    _assert_error_line(_cli_manifest(tmp_path, raw, bad), capsys, "header")
+    (bad / "x.csv").write_text("number,file,sha1,label\n1,a.jpg,aaa,banana__young\n2,b.jpg,aaa,skip\n",
+                               encoding="utf-8")
+    _assert_error_line(_cli_manifest(tmp_path, raw, bad), capsys, "aaa")
+
+
+def test_cli_manifest_bad_tracker_header_is_an_error_line(tmp_path, make_image, capsys):
+    raw = tmp_path / "raw"
+    _tracker_export(raw, make_image, header="photo,fruit")
+    _assert_error_line(_cli_manifest(tmp_path, raw), capsys, "header")
+
+
+def test_cli_manifest_missing_voc_annotations_is_an_error_line(tmp_path, capsys):
+    raw = tmp_path / "raw"
+    (raw / "agrob-tomato" / "Dataset-Greenhouse_Tomato_AgRob").mkdir(parents=True)
+    _assert_error_line(_cli_manifest(tmp_path, raw), capsys, "Annotations")
+
+
+def test_cli_manifest_unmapped_name_is_an_error_line(tmp_path, capsys):
+    from PIL import Image
+
+    root = tmp_path / "raw" / "agrob-tomato" / "Dataset-Greenhouse_Tomato_AgRob"
+    (root / "JPEGImages").mkdir(parents=True)
+    (root / "Annotations").mkdir(parents=True)
+    Image.new("RGB", (200, 200), (200, 40, 40)).save(root / "JPEGImages" / "a.jpg")
+    (root / "Annotations" / "a.xml").write_text(
+        "<annotation><filename>a.jpg</filename><object><name>purple</name><bndbox><xmin>20</xmin>"
+        "<ymin>20</ymin><xmax>120</xmax><ymax>120</ymax></bndbox></object></annotation>", encoding="utf-8")
+    _assert_error_line(_cli_manifest(tmp_path, tmp_path / "raw"), capsys, "purple")
+
+
 def test_collect_rows_reads_box_annotated_sources(tmp_path, tiny_cfg):
     from PIL import Image
 

@@ -55,6 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument(
         "--no-pretrained", action="store_true", help="start from random weights (tests, offline use)"
     )
+    t.add_argument(
+        "--allow-manifest-change", action="store_true",
+        help="resume even though the manifest file changed since the run started",
+    )
     e = sub.add_parser(
         "evaluate", help="calibrate on val, report on test, log the run in ml/experiments.md"
     )
@@ -122,6 +126,18 @@ def _fetch(args: argparse.Namespace) -> int:
 
 
 def _manifest(args: argparse.Namespace) -> int:
+    from planted_ml.adapters import UnmappedClassError
+
+    # Bad hand-edited input (sorted CSVs, tracker exports, mappings, raw folders) is an error
+    # line, not a traceback.
+    try:
+        return _run_manifest(args)
+    except (ValueError, OSError, UnmappedClassError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+
+
+def _run_manifest(args: argparse.Namespace) -> int:
     from planted_ml.config import REPO_ROOT, load_config
     from planted_ml.manifest import build_manifest, collect_rows, write_manifest
     from planted_ml.sources import load_sources
@@ -213,18 +229,25 @@ def _sample_sheet(args: argparse.Namespace) -> int:
 
 
 def _train(args: argparse.Namespace) -> int:
+    import hashlib
+
     from planted_ml.config import load_config
     from planted_ml.manifest import labels_in, read_manifest
     from planted_ml.train import train
 
-    cfg = load_config(args.config)
-    rows = read_manifest(args.manifest)
-    if not rows:
-        print(f"error: manifest {args.manifest} has no rows", file=sys.stderr)
+    try:
+        cfg = load_config(args.config)
+        rows = read_manifest(args.manifest)
+        if not rows:
+            raise ValueError(f"manifest {args.manifest} has no rows")
+        sha = hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest()
+        best = train(
+            cfg, rows, labels_in(rows), args.backbone, args.run, pretrained=not args.no_pretrained,
+            manifest_sha256=sha, allow_manifest_change=args.allow_manifest_change,
+        )
+    except (ValueError, OSError) as err:
+        print(f"error: {err}", file=sys.stderr)
         return 1
-    best = train(
-        cfg, rows, labels_in(rows), args.backbone, args.run, pretrained=not args.no_pretrained
-    )
     print(f"best checkpoint: {best}")
     return 0
 
@@ -248,6 +271,7 @@ def _evaluate(args: argparse.Namespace) -> int:
 
 def _run_evaluate(args: argparse.Namespace) -> int:
     import json
+    import math
 
     import torch
 
@@ -288,6 +312,12 @@ def _run_evaluate(args: argparse.Namespace) -> int:
 
     val_logits, val_targets = predict_logits(model, val_rows, labels, cfg, device)
     temperature = fit_temperature(val_logits, val_targets)
+    if not (math.isfinite(temperature) and temperature > 0):
+        # A NaN or infinite T would bake garbage into every probability the app shows.
+        raise ValueError(
+            f"calibration failed: temperature came out as {temperature!r}, not a positive number. "
+            "Check the val photos and the training run (did the loss blow up?); nothing was written"
+        )
     val_probs = softmax(val_logits, temperature)
     cutoff = choose_cutoff(
         val_probs, val_targets, -1 if unsup is None else unsup, cfg.accept_precision
