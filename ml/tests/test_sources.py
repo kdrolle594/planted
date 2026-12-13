@@ -1,6 +1,6 @@
 import pytest
 
-from planted_ml.fetch import fetch_command
+from planted_ml.fetch import fetch_commands
 from planted_ml.sources import Source, UnshippableDataError, assert_shippable, load_sources
 
 
@@ -81,15 +81,57 @@ def test_unknown_role_duplicate_id_unknown_key(tmp_path):
 
 
 def test_fetch_commands(tmp_path):
-    assert fetch_command(src("x", fetch="kaggle:owner/ds"), tmp_path) == \
-        ["kaggle", "datasets", "download", "-d", "owner/ds", "-p", str(tmp_path / "x"), "--unzip"]
-    assert fetch_command(src("y", fetch="git:https://github.com/o/r"), tmp_path) == \
-        ["git", "clone", "--depth", "1", "https://github.com/o/r", str(tmp_path / "y")]
-    assert fetch_command(src("z", fetch="manual"), tmp_path) is None
-    assert fetch_command(src("u", fetch="url:https://e.com/f.zip"), tmp_path) == \
-        ["curl", "-L", "--fail", "-o", str(tmp_path / "u" / "download"), "https://e.com/f.zip"]
+    assert fetch_commands(src("x", fetch="kaggle:owner/ds"), tmp_path) == \
+        [["kaggle", "datasets", "download", "-d", "owner/ds", "-p", str(tmp_path / "x"), "--unzip"]]
+    assert fetch_commands(src("y", fetch="git:https://github.com/o/r"), tmp_path) == \
+        [["git", "clone", "--depth", "1", "https://github.com/o/r", str(tmp_path / "y")]]
+    assert fetch_commands(src("z", fetch="manual"), tmp_path) is None
+    assert fetch_commands(src("u", fetch="url:https://e.com/f.zip"), tmp_path) == \
+        [["curl", "-L", "--fail", "-o", str(tmp_path / "u" / "download"), "https://e.com/f.zip"]]
     with pytest.raises(ValueError):
-        fetch_command(src("w", fetch="ftp:foo"), tmp_path)
+        fetch_commands(src("w", fetch="ftp:foo"), tmp_path)
+
+
+def test_git_fetch_with_a_path_is_a_sparse_shallow_clone(tmp_path):
+    dest = tmp_path / "pv.partial"
+    cmds = fetch_commands(src("pv", fetch="git:https://github.com/o/r#raw/color"), tmp_path, dest)
+    assert cmds == [
+        ["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", "https://github.com/o/r", str(dest)],
+        ["git", "-C", str(dest), "sparse-checkout", "set", "raw/color"],
+    ]
+
+
+@pytest.mark.parametrize("bad", ["git:https://github.com/o/r#", "git:https://github.com/o/r#/abs",
+                                 "git:https://github.com/o/r#a/../b", "git:#raw"])
+def test_git_fetch_refuses_bad_sparse_paths(tmp_path, bad):
+    with pytest.raises(ValueError, match="w"):
+        fetch_commands(src("w", fetch=bad), tmp_path)
+
+
+def test_plantvillage_fetches_only_the_mapped_color_folder():
+    from planted_ml.adapters import load_mapping
+
+    pv = load_sources(REGISTRY, "disease")["plantvillage"]
+    url, _, path = pv.fetch.removeprefix("git:").partition("#")
+    assert url == "https://github.com/spMohanty/PlantVillage-Dataset"
+    assert [path] == load_mapping(MAPPINGS / pv.mapping)[0]
+
+
+def test_remove_git_dir_deletes_read_only_git_files(tmp_path):
+    import os
+    import stat
+
+    from planted_ml.fetch import remove_git_dir
+
+    pack = tmp_path / ".git" / "objects" / "pack" / "p.pack"
+    pack.parent.mkdir(parents=True)
+    pack.write_bytes(b"x")
+    os.chmod(pack, stat.S_IREAD)  # git writes packs read-only
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "a.jpg").write_bytes(b"y")
+    remove_git_dir(tmp_path)
+    assert not (tmp_path / ".git").exists() and (tmp_path / "raw" / "a.jpg").exists()
+    remove_git_dir(tmp_path)  # no .git: nothing to do
 
 
 def test_wrong_types_are_refused(tmp_path):

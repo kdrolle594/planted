@@ -9,6 +9,9 @@
 # one zip and unpack it (planted_ml.fetch.unpack). Only original (non-augmented) images are
 # mapped; augmented copies are skipped so the same leaf can't land in two splits.
 #
+# git: fetches are shallow clones; "git:<url>#<folder>" checks out only that folder (sparse
+# checkout). The .git folder is deleted afterwards, so only the photos land on Drive.
+#
 # Roles: "field" = photos of leaves on the plant in real growing conditions (these are what
 # the gate tests on); "lab" = plain or controlled backgrounds, or setting not stated.
 
@@ -28,7 +31,7 @@ license_quote = "license: cc-by-sa-3.0"
 checked_on = "2026-12-08"
 ship_ok = true
 role = "lab"
-fetch = "git:https://github.com/spMohanty/PlantVillage-Dataset"
+fetch = "git:https://github.com/spMohanty/PlantVillage-Dataset#raw/color"
 mapping = "plantvillage.toml"
 
 # DECIDED (user, 2026-12-08): ship PlantDoc, ship_ok = true. Its photos were scraped from

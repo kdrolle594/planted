@@ -152,6 +152,44 @@ def test_url_download_is_unpacked_before_promotion(tmp_path, monkeypatch):
     assert not (raw / "pv" / "download").exists() and not (raw / "pv.partial").exists()
 
 
+def test_git_fetch_runs_sparse_clone_then_drops_git_folder(tmp_path, monkeypatch):
+    argv, raw = _args(tmp_path, "git:https://github.com/o/r#raw/color")
+    cmds = []
+
+    def fake(cmd, **kw):
+        cmds.append(cmd)
+        partial = raw / "pv.partial"
+        if "clone" in cmd:
+            assert cmd[-1] == str(partial)
+            (partial / ".git" / "objects").mkdir(parents=True)
+            (partial / ".git" / "objects" / "pack").write_bytes(b"x")
+        else:
+            (partial / "raw" / "color" / "Tomato___healthy").mkdir(parents=True)
+            (partial / "raw" / "color" / "Tomato___healthy" / "a.jpg").write_bytes(b"y")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 0
+    assert [c[:4] for c in cmds] == [["git", "clone", "--depth", "1"],
+                                     ["git", "-C", str(raw / "pv.partial"), "sparse-checkout"]]
+    assert (raw / "pv" / "raw" / "color" / "Tomato___healthy" / "a.jpg").exists()
+    assert not (raw / "pv" / ".git").exists() and not (raw / "pv.partial").exists()
+
+
+def test_failed_sparse_checkout_leaves_no_final_folder(tmp_path, monkeypatch, capsys):
+    argv, raw = _args(tmp_path, "git:https://github.com/o/r#raw/color")
+
+    def fake(cmd, **kw):
+        if "sparse-checkout" in cmd:
+            raise subprocess.CalledProcessError(1, cmd)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert main(argv) == 1
+    assert "error:" in capsys.readouterr().err
+    assert not (raw / "pv").exists()
+
+
 def test_bad_archive_exits_1_and_leaves_no_final_folder(tmp_path, monkeypatch, capsys):
     argv, raw = _args(tmp_path, "url:https://example.com/x.zip")
 

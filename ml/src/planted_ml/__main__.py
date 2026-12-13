@@ -96,7 +96,7 @@ def _fetch(args: argparse.Namespace) -> int:
     import subprocess
 
     from planted_ml.config import REPO_ROOT, load_config
-    from planted_ml.fetch import fetch_command, unpack
+    from planted_ml.fetch import fetch_commands, remove_git_dir, unpack
     from planted_ml.sources import load_sources
 
     try:
@@ -105,18 +105,22 @@ def _fetch(args: argparse.Namespace) -> int:
         for source in sources.values():
             dest = args.raw / source.id
             partial = args.raw / f"{source.id}.partial"
-            cmd = fetch_command(source, args.raw, partial)
-            if cmd is None:
+            cmds = fetch_commands(source, args.raw, partial)
+            if cmds is None:
                 print(f"manual: {source.id} -- place its files in {dest} yourself")
             elif dest.is_dir() and any(dest.iterdir()):
                 print(f"skip: {source.id} is already downloaded at {dest}")
             else:
+                remove_git_dir(partial)  # a failed git fetch leaves read-only files behind
                 shutil.rmtree(partial, ignore_errors=True)
                 partial.mkdir(parents=True)
-                print(f"fetching {source.id}: {' '.join(cmd)}")
-                subprocess.run(cmd, check=True)
+                for cmd in cmds:
+                    print(f"fetching {source.id}: {' '.join(cmd)}")
+                    subprocess.run(cmd, check=True)
                 if source.fetch.startswith("url:"):
                     unpack(partial)
+                if source.fetch.startswith("git:"):
+                    remove_git_dir(partial)
                 shutil.rmtree(dest, ignore_errors=True)  # only an empty leftover can be here
                 os.replace(partial, dest)
     except (ValueError, OSError, subprocess.CalledProcessError) as err:

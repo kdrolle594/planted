@@ -23,7 +23,7 @@ Every photo collection we use has an entry in `ml/sources/sources.toml`. For eac
 
 Code: [`sources.py`](../ml/src/planted_ml/sources.py) reads the list. [`fetch.py`](../ml/src/planted_ml/fetch.py) builds the download command. [`adapters.py`](../ml/src/planted_ml/adapters.py) turns each downloaded folder into one tidy list of photo + label. Folder names on the internet never match our labels, so each source points to a mapping file, looked up in `ml/sources/mappings/`. A folder with no mapping stops the run. We'd rather stop than guess.
 
-Downloads go into a `.partial` folder first and are renamed only when they finish. So a dropped connection can't leave half a dataset that looks complete.
+Downloads go into a `.partial` folder first and are renamed only when they finish. So a dropped connection can't leave half a dataset that looks complete. Collections kept in a git repository can name one folder to fetch, like `git:https://github.com/spMohanty/PlantVillage-Dataset#raw/color`. Then only the colour photos download, not PlantVillage's grayscale and cut-out copies. The repository's history folder (`.git`) is deleted afterwards, since we only need the photos.
 
 **Try this:** open `ml/sources/sources.toml` and find a source with `ship_ok = false`. Read its `license_quote` and decide if you agree.
 
