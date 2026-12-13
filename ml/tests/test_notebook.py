@@ -50,6 +50,53 @@ def cell_with(sub):
     return NL.join(l for l in hits[0].splitlines() if not l.lstrip().startswith("#"))
 
 
+def _cli_lines():
+    """Each `python -m planted_ml ...` command in the code cells, $VARS and {VARS} filled in."""
+    out = []
+    for c in load().cells:
+        if c.cell_type != "code":
+            continue
+        for line in c.source.splitlines():
+            if "python -m planted_ml" not in line or line.lstrip().startswith("#"):
+                continue
+            cmd = line.split("python -m planted_ml", 1)[1].split("&&")[0].split("  # ")[0]
+            cmd = re.sub(r"\$\{?(\w+)\}?|\{(\w+)\}", lambda m: f"dummy-{(m[1] or m[2]).lower()}", cmd)
+            out.append(cmd)
+    return out
+
+
+def test_every_notebook_command_parses_with_the_real_cli():
+    import shlex
+
+    from planted_ml.__main__ import build_parser
+
+    lines = _cli_lines()
+    seen = set()
+    for cmd in lines:
+        argv = shlex.split(cmd)
+        try:
+            args = build_parser().parse_args(argv)
+        except SystemExit:  # argparse prints why
+            raise AssertionError(f"notebook command does not parse: planted_ml {cmd}") from None
+        seen.add(args.command)
+    assert seen == {"fetch", "manifest", "sample-sheet", "train", "evaluate", "export"}
+
+
+def test_flags_named_in_notebook_text_exist():
+    import argparse
+
+    from planted_ml.__main__ import build_parser
+
+    parser = build_parser()
+    sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    known = {opt for p in sub.choices.values() for a in p._actions for opt in a.option_strings}
+    # markdown (e.g. "add --allow-manifest-change") and the planted_ml commands, not git or pip
+    text = NL.join([c.source for c in load().cells if c.cell_type == "markdown"] + _cli_lines())
+    flags = set(re.findall(r"(?<![\w-])--[a-z][a-z0-9-]*", text))
+    assert flags  # the notebook does name some
+    assert sorted(flags - known) == []
+
+
 def test_notebook_clone_params_and_drive_runs():
     text = code_text()
     assert "https://github.com/kdrolle594/planted" in text
